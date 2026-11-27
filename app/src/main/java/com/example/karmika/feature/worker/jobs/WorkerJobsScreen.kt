@@ -1,0 +1,60 @@
+package com.example.karmika.feature.worker.jobs
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.karmika.core.ui.designsystem.KarmikaDimensions
+import com.example.karmika.feature.worker.jobs.components.JobsSearchAndFilterBar
+import com.example.karmika.feature.worker.jobs.components.WorkerJobCard
+
+@Composable
+fun WorkerJobsScreen(
+    viewModel: WorkerJobsViewModel = hiltViewModel(),
+    modifier: Modifier = Modifier
+) {
+    val uiState by viewModel.uiState.collectAsState()
+    val scrollState = rememberScrollState()
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Color(0xFFF8FAFC))
+            .verticalScroll(scrollState)
+            .padding(horizontal = KarmikaDimensions.ScreenHorizontalPadding, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        JobsSearchAndFilterBar(
+            searchQuery = uiState.searchQuery,
+            onSearchQueryChanged = viewModel::onSearchQueryChanged,
+            selectedTab = uiState.selectedTab,
+            onTabSelected = viewModel::onTabSelected,
+            selectedTypeFilter = uiState.selectedTypeFilter,
+            onTypeFilterSelected = viewModel::onTypeFilterSelected,
+            selectedCityFilter = uiState.selectedCityFilter,
+            onCityFilterSelected = viewModel::onCityFilterSelected,
+            selectedSortOption = uiState.selectedSortOption,
+            onSortSelected = viewModel::onSortSelected,
+            totalCount = uiState.totalCount
+        )
+
+        uiState.jobs.forEach { job ->
+            WorkerJobCard(
+                job = job,
+                onApplyClick = {
+                    // Handle apply to cooperative action
+                }
+            )
+        }
+    }
+}

@@ -40,6 +40,10 @@ class LoginViewModel @Inject constructor(
         )
     }
 
+    fun resetState() {
+        _uiState.value = LoginUiState()
+    }
+
     fun login() {
         val currentState = _uiState.value
 
@@ -120,8 +124,10 @@ class LoginViewModel @Inject constructor(
                 userSession.updateUser(
                     fullName = user?.name,
                     email = user?.email ?: currentState.email.trim(),
+                    phone = user?.phoneNumber,
                     role = user?.role,
-                    token = loginData.token
+                    token = loginData.token,
+                    onboardingCompleted = user?.onboardingCompleted ?: false
                 )
 
                 _uiState.value = _uiState.value.copy(

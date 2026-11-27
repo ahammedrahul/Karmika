@@ -2,8 +2,10 @@ package com.example.karmika.core.data.network
 
 import com.example.karmika.data.auth.remote.request.LoginRequest
 import com.example.karmika.data.auth.remote.request.SignupRequest
+import com.example.karmika.data.auth.remote.request.UserOnboardingRequest
 import com.example.karmika.data.auth.remote.response.LoginData
 import com.example.karmika.data.auth.remote.response.SignupData
+import com.example.karmika.data.auth.remote.response.UserOnboardingResponseData
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
@@ -22,4 +24,9 @@ interface KarmikaApi {
     suspend fun login(
         @Body request: LoginRequest
     ): ApiResponse<LoginData>
+
+    @POST("api/v1/onboarding")
+    suspend fun submitUserOnboarding(
+        @Body request: UserOnboardingRequest
+    ): ApiResponse<UserOnboardingResponseData>
 }

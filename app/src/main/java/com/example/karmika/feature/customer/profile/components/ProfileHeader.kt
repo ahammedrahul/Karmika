@@ -43,34 +43,28 @@ fun ProfileHeader(
     onEditProfileClick: () -> Unit,
     onChangePhotoClick: () -> Unit = {}
 ) {
-    // Custom Color Palette based on design
     val primaryGreen = Color(0xFF0D6338)
     val buttonBgGreen = Color(0xFFEAF5EF)
     val textMuted = Color(0xFF5A6B82)
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(20.dp),
         color = Color.White,
         shadowElevation = 0.5.dp
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 18.dp),
-            verticalAlignment = Alignment.Top // Align top so button sits at the top right
+                .padding(horizontal = 14.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.Top
         ) {
-
-            // ---------------------------------------------------------
-            // PROFILE IMAGE CONTAINER
-            // ---------------------------------------------------------
             Box(
-                modifier = Modifier.size(80.dp)
+                modifier = Modifier.size(70.dp)
             ) {
-                // Avatar placeholder
                 Box(
                     modifier = Modifier
-                        .size(76.dp)
+                        .size(66.dp)
                         .clip(CircleShape)
                         .background(Color(0xFFB2C8C6)),
                     contentAlignment = Alignment.Center
@@ -78,15 +72,14 @@ fun ProfileHeader(
                     Icon(
                         imageVector = Icons.Rounded.Person,
                         contentDescription = "Profile Photo",
-                        modifier = Modifier.size(48.dp),
+                        modifier = Modifier.size(42.dp),
                         tint = Color.White
                     )
                 }
 
-                // Camera Action Button Badge
                 Surface(
                     modifier = Modifier
-                        .size(26.dp)
+                        .size(24.dp)
                         .align(Alignment.BottomEnd),
                     shape = CircleShape,
                     color = primaryGreen,
@@ -99,27 +92,24 @@ fun ProfileHeader(
                         Icon(
                             imageVector = Icons.Rounded.CameraAlt,
                             contentDescription = "Change Profile Photo",
-                            modifier = Modifier.size(13.dp),
+                            modifier = Modifier.size(12.dp),
                             tint = Color.White
                         )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.width(14.dp))
+            Spacer(modifier = Modifier.width(12.dp))
 
-            // ---------------------------------------------------------
-            // PROFILE DETAILS
-            // ---------------------------------------------------------
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Text(
                     text = fullName,
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.Bold,
-                        fontSize = 18.sp
+                        fontSize = 17.sp
                     ),
                     color = Color(0xFF0F172A),
                     maxLines = 1
@@ -127,27 +117,29 @@ fun ProfileHeader(
 
                 Text(
                     text = email,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
                     color = textMuted,
                     maxLines = 1
                 )
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Phone,
-                        contentDescription = null,
-                        modifier = Modifier.size(15.dp),
-                        tint = textMuted
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = phone,
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
-                        color = textMuted,
-                        maxLines = 1
-                    )
+                if (phone.isNotBlank()) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Phone,
+                            contentDescription = null,
+                            modifier = Modifier.size(13.dp),
+                            tint = textMuted
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = phone,
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
+                            color = textMuted,
+                            maxLines = 1
+                        )
+                    }
                 }
 
                 Row(
@@ -156,26 +148,23 @@ fun ProfileHeader(
                     Icon(
                         imageVector = Icons.Rounded.LocationOn,
                         contentDescription = null,
-                        modifier = Modifier.size(15.dp),
+                        modifier = Modifier.size(13.dp),
                         tint = textMuted
                     )
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = location,
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                         color = textMuted,
                         maxLines = 1
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(6.dp))
 
-            // ---------------------------------------------------------
-            // TOP-RIGHT ICON-ONLY EDIT BUTTON
-            // ---------------------------------------------------------
             Surface(
-                modifier = Modifier.size(36.dp),
+                modifier = Modifier.size(34.dp),
                 shape = CircleShape,
                 color = buttonBgGreen
             ) {
@@ -186,7 +175,7 @@ fun ProfileHeader(
                     Icon(
                         imageVector = Icons.Rounded.Edit,
                         contentDescription = "Edit Profile",
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(16.dp),
                         tint = primaryGreen
                     )
                 }

@@ -12,6 +12,8 @@ sealed class KarmikaRoute(
 
     data object Login : KarmikaRoute("login")
 
+    data object ForgotPassword : KarmikaRoute("forgot-password")
+
     data object Register : KarmikaRoute("register")
 
     data object Otp : KarmikaRoute("otp")
@@ -46,8 +48,35 @@ sealed class KarmikaRoute(
     data object CustomerProfile :
         KarmikaRoute("customer/profile")
 
+    data object SavedCompanies :
+        KarmikaRoute("customer/saved-companies")
+
+    data object CustomerPayments :
+        KarmikaRoute("customer/payments")
+
     data object CustomerNotifications :
         KarmikaRoute("customer/notifications")
+
+    data object AccountSettings :
+        KarmikaRoute("customer/account-settings")
+
+    data object AppPreferences :
+        KarmikaRoute("customer/app-preferences")
+
+    data object NotificationPreferences :
+        KarmikaRoute("customer/notification-preferences")
+
+    data object CustomerHelpSupport :
+        KarmikaRoute("customer/help-support")
+
+    data object CustomerPrivacyPolicy :
+        KarmikaRoute("customer/privacy-policy")
+
+    data object CustomerTermsConditions :
+        KarmikaRoute("customer/terms-conditions")
+
+    data object CustomerAccountSecurity :
+        KarmikaRoute("customer/account-security")
 
     data object CustomerApp :
         KarmikaRoute("customer")
@@ -65,6 +94,14 @@ sealed class KarmikaRoute(
         }
     }
 
+    data object ServiceCompanies :
+        KarmikaRoute("customer/service-companies/{serviceId}") {
+
+        fun createRoute(serviceId: String): String {
+            return "customer/service-companies/$serviceId"
+        }
+    }
+
     data object CustomerServiceDetails :
         KarmikaRoute("customer/service-details/{serviceId}") {
 
@@ -74,10 +111,16 @@ sealed class KarmikaRoute(
     }
 
     data object CustomerBookingForm :
-        KarmikaRoute("customer/booking-form/{serviceId}") {
+        KarmikaRoute("customer/booking-form/{serviceId}?companyName={companyName}&serviceName={serviceName}") {
 
-        fun createRoute(serviceId: String): String {
-            return "customer/booking-form/$serviceId"
+        fun createRoute(
+            serviceId: String,
+            companyName: String = "Apex Cooperative Services Ltd",
+            serviceName: String = "Residential Electrical Repair & Wiring"
+        ): String {
+            val encodedCompany = java.net.URLEncoder.encode(companyName, "UTF-8")
+            val encodedService = java.net.URLEncoder.encode(serviceName, "UTF-8")
+            return "customer/booking-form/$serviceId?companyName=$encodedCompany&serviceName=$encodedService"
         }
     }
 
@@ -101,8 +144,14 @@ sealed class KarmikaRoute(
     data object WorkerEarnings :
         KarmikaRoute("worker/earnings")
 
+    data object WorkerMessages :
+        KarmikaRoute("worker/messages")
+
     data object WorkerProfile :
         KarmikaRoute("worker/profile")
+
+    data object WorkerNotifications :
+        KarmikaRoute("worker/notifications")
 
 
     // =====================================================

@@ -1,25 +1,38 @@
 package com.example.karmika.feature.customer.service_details
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.karmika.domain.customer.model.Service
 import com.example.karmika.feature.customer.service_details.components.ServiceDetailsActionButton
 import com.example.karmika.feature.customer.service_details.components.ServiceDetailsHeader
@@ -31,7 +44,7 @@ import com.example.karmika.feature.customer.service_details.components.ServiceRa
 fun ServiceDetailsScreen(
     serviceId: String,
     onBackClick: () -> Unit,
-    onCloseClick: () -> Unit,
+    onCloseClick: () -> Unit = onBackClick,
     onBookNowClick: () -> Unit
 ) {
 
@@ -41,41 +54,45 @@ fun ServiceDetailsScreen(
     }
 
     Scaffold(
+        containerColor = Color(0xFFF7FCF9),
         topBar = {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
+                color = Color.White,
                 shadowElevation = 1.dp
             ) {
-                androidx.compose.foundation.layout.Row(
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(
-                            horizontal = 8.dp,
-                            vertical = 8.dp
-                        )
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-
                     IconButton(
-                        onClick = onBackClick
+                        onClick = onBackClick,
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(Color.White)
+                            .border(1.dp, Color(0xFFD9EDE2), CircleShape)
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = "Back",
+                            tint = Color(0xFF10251D),
+                            modifier = Modifier.size(18.dp)
                         )
                     }
 
-                    Spacer(
-                        modifier = Modifier.weight(1f)
+                    Spacer(modifier = Modifier.width(12.dp))
+
+                    Text(
+                        text = "Service Details",
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold
+                        ),
+                        color = Color(0xFF10251D)
                     )
-
-                    IconButton(
-                        onClick = onCloseClick
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Close,
-                            contentDescription = "Close"
-                        )
-                    }
                 }
             }
         }
@@ -85,12 +102,13 @@ fun ServiceDetailsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .background(Color(0xFFF7FCF9))
                 .verticalScroll(rememberScrollState())
                 .padding(
-                    horizontal = 16.dp,
-                    vertical = 16.dp
+                    horizontal = 14.dp,
+                    vertical = 12.dp
                 ),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
 
             // Service Header
@@ -118,20 +136,26 @@ fun ServiceDetailsScreen(
                 includedItems = service.includedItems
             )
 
-            Spacer(
-                modifier = Modifier.height(8.dp)
-            )
+            Spacer(modifier = Modifier.height(4.dp))
 
-            // Request Booking
+            // Request Booking Action Button
             ServiceDetailsActionButton(
                 onBookNowClick = onBookNowClick
             )
 
-            Spacer(
-                modifier = Modifier.height(16.dp)
-            )
+            Spacer(modifier = Modifier.height(12.dp))
         }
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ServiceDetailsScreenPreview() {
+    ServiceDetailsScreen(
+        serviceId = "service_3",
+        onBackClick = {},
+        onBookNowClick = {}
+    )
 }
 
 

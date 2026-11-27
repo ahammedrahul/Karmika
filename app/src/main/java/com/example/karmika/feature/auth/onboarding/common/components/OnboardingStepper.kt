@@ -69,11 +69,11 @@ fun OnboardingStepper(
                 // Circle Node
                 Box(
                     modifier = Modifier
-                        .size(32.dp)
+                        .size(26.dp)
                         .clip(CircleShape)
                         .background(circleBgColor)
                         .border(
-                            width = if (isCurrent) 2.dp else 1.dp,
+                            width = if (isCurrent) 1.5.dp else 1.dp,
                             color = borderColor,
                             shape = CircleShape
                         ),
@@ -84,14 +84,14 @@ fun OnboardingStepper(
                             imageVector = Icons.Default.Check,
                             contentDescription = "Step $stepNumber Completed",
                             tint = KarmikaColors.OnPrimary,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(14.dp)
                         )
                     } else {
                         Text(
                             text = "$stepNumber",
                             color = if (isCurrent) KarmikaColors.OnPrimary else KarmikaColors.LightTextSecondary,
                             style = KarmikaTypography.Label.copy(
-                                fontSize = 13.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         )
@@ -108,16 +108,16 @@ fun OnboardingStepper(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .height(2.5.dp)
-                            .padding(horizontal = 6.dp)
-                            .clip(RoundedCornerShape(1.5.dp))
+                            .height(2.dp)
+                            .padding(horizontal = 4.dp)
+                            .clip(RoundedCornerShape(1.dp))
                             .background(lineColor)
                     )
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(4.dp))
 
         // Step Labels
         Row(

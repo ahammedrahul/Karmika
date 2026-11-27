@@ -1,6 +1,7 @@
 package com.example.karmika.core.ui.components
 
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -26,24 +27,23 @@ fun KarmikaButton(
         enabled = enabled && !isLoading,
         shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = KarmikaColors.Primary
+            containerColor = KarmikaColors.Primary,
+            disabledContainerColor = KarmikaColors.Primary.copy(alpha = 0.7f)
         ),
         contentPadding = ButtonDefaults.ContentPadding
     ) {
-
         if (isLoading) {
-
             CircularProgressIndicator(
-                modifier = Modifier.height(20.dp),
+                modifier = Modifier.size(24.dp),
+                color = KarmikaColors.OnPrimary,
                 strokeWidth = 2.dp
             )
-
         } else {
-
             Text(
                 text = text,
                 fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                color = KarmikaColors.OnPrimary
             )
         }
     }

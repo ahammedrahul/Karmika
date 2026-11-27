@@ -4,6 +4,7 @@ data class CustomerProfileUiState(
     val fullName: String = "",
     val email: String = "",
     val phone: String = "",
+    val location: String = "",
     val profileImageUrl: String? = null,
 
     val savedAddressesCount: Int = 0,

@@ -1,8 +1,13 @@
 package com.example.karmika.feature.auth.onboarding.common.profile
 
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -15,12 +20,19 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.ui.focus.onFocusEvent
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,7 +42,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CreditCard
@@ -52,6 +63,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,6 +72,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -66,11 +80,14 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.karmika.core.ui.designsystem.KarmikaColors
 import com.example.karmika.core.ui.designsystem.KarmikaDimensions
 import com.example.karmika.core.ui.designsystem.KarmikaTypography
+import com.example.karmika.feature.auth.onboarding.common.components.OnboardingHeader
 import com.example.karmika.feature.auth.onboarding.common.components.OnboardingStepper
+import java.io.File
 
 data class ColorThemeOption(
     val id: Int,
@@ -116,13 +133,41 @@ fun ProfileStepScreen(
     val uiState by viewModel.uiState.collectAsState()
     val scrollState = rememberScrollState()
     val focusManager = LocalFocusManager.current
+    val context = LocalContext.current
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
+    val coroutineScope = rememberCoroutineScope()
 
-    // Image file picker launcher
+    // URI holder for the camera capture temp file
+    val cameraImageUri = remember { mutableStateOf<Uri?>(null) }
+
+    // Gallery / file picker launcher
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
         if (uri != null) {
             viewModel.onPhotoSelected(uri)
+        }
+    }
+
+    // Camera capture launcher (front-facing selfie)
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { success: Boolean ->
+        if (success) {
+            cameraImageUri.value?.let { viewModel.onPhotoSelected(it) }
+        }
+    }
+
+    // Camera permission launcher
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            val uri = createCameraImageUri(context)
+            cameraImageUri.value = uri
+            cameraLauncher.launch(uri)
+        } else {
+            Toast.makeText(context, "Camera permission is required to take a live selfie.", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -138,82 +183,50 @@ fun ProfileStepScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .widthIn(max = 640.dp)
-                .padding(
-                    start = KarmikaDimensions.ScreenHorizontalPadding,
-                    end = KarmikaDimensions.ScreenHorizontalPadding,
-                    top = 10.dp,
-                    bottom = 12.dp
-                )
         ) {
-            // =====================================================
-            // TOP BAR: Brand Title & Close Button (as shown in screenshot)
-            // =====================================================
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        horizontal = KarmikaDimensions.ScreenHorizontalPadding,
+                        vertical = 4.dp
+                    )
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    // Karmika Logo Icon
-                    Box(
-                        modifier = Modifier
-                            .size(28.dp)
-                            .clip(CircleShape)
-                            .background(KarmikaColors.PrimaryLight),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Eco,
-                            contentDescription = "Logo",
-                            tint = KarmikaColors.Primary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
+                OnboardingHeader(onBackClick = onBack)
 
-                    Spacer(modifier = Modifier.width(10.dp))
+                Spacer(modifier = Modifier.height(6.dp))
 
-                    Text(
-                        text = "Karmika Account Setup",
-                        style = KarmikaTypography.Heading3.copy(fontSize = 19.sp),
-                        fontWeight = FontWeight.Bold,
-                        color = KarmikaColors.LightTextPrimary
-                    )
-                }
-
-                IconButton(
-                    onClick = onBack,
-                    modifier = Modifier.size(32.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Close",
-                        tint = KarmikaColors.LightTextSecondary
-                    )
-                }
+                OnboardingStepper(currentStep = 2)
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
-            // Stepper: 1 Completed -> 2 Profile -> 3 Address
-            OnboardingStepper(currentStep = 2)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(KarmikaColors.Border.copy(alpha = 0.6f))
+            )
 
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             // =====================================================
             // SCROLLABLE CONTENT BODY
             // =====================================================
             Column(
                 modifier = Modifier
+                    .fillMaxSize()
                     .weight(1f)
+                    .imePadding()
+                    .padding(horizontal = KarmikaDimensions.ScreenHorizontalPadding)
                     .verticalScroll(scrollState)
             ) {
-                // Section Title (Exact match to screenshot)
                 Text(
                     text = "Confirm your personal details and customize your appearance.",
                     style = KarmikaTypography.Heading3.copy(
-                        fontSize = 17.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
-                        lineHeight = 22.sp
+                        lineHeight = 20.sp
                     ),
                     color = KarmikaColors.LightTextPrimary
                 )
@@ -221,7 +234,7 @@ fun ProfileStepScreen(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 // =====================================================
-                // USER DETAILS CARD (populated from register/login)
+                // USER DETAILS CARD
                 // =====================================================
                 val activeTheme = ColorThemeOptions.getOrElse(uiState.selectedAvatar) {
                     ColorThemeOptions.first()
@@ -237,10 +250,9 @@ fun ProfileStepScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(14.dp),
+                            .padding(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Avatar Circle with initial letter
                         Box(
                             modifier = Modifier
                                 .size(54.dp)
@@ -271,7 +283,6 @@ fun ProfileStepScreen(
 
                                 Spacer(modifier = Modifier.width(8.dp))
 
-                                // "Pending Setup" status pill
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(12.dp))
@@ -289,7 +300,6 @@ fun ProfileStepScreen(
 
                             Spacer(modifier = Modifier.height(4.dp))
 
-                            // Email row
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
                                     imageVector = Icons.Outlined.Email,
@@ -307,7 +317,6 @@ fun ProfileStepScreen(
                                 )
                             }
 
-                            // Phone row (if present, or default placeholder)
                             if (uiState.phone.isNotBlank()) {
                                 Spacer(modifier = Modifier.height(3.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -336,14 +345,13 @@ fun ProfileStepScreen(
                 // =====================================================
                 Text(
                     text = "Upload Profile Picture (Mandatory) *",
-                    style = KarmikaTypography.Heading3.copy(fontSize = 16.sp),
+                    style = KarmikaTypography.Heading3.copy(fontSize = 14.sp),
                     fontWeight = FontWeight.Bold,
                     color = KarmikaColors.LightTextPrimary
                 )
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                // Button 1: Upload Photo File
                 Button(
                     onClick = { photoPickerLauncher.launch("image/*") },
                     modifier = Modifier
@@ -362,17 +370,25 @@ fun ProfileStepScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = if (uiState.selectedPhotoUri != null) "Photo Selected ✓" else "Upload Photo File",
-                        fontSize = 15.sp,
+                        text = if (uiState.selectedPhotoUri != null || uiState.profileImageUrl.isNotBlank()) "Photo Selected ✓" else "Upload Photo File",
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                // Button 2: Take Live Selfie
                 Button(
-                    onClick = { photoPickerLauncher.launch("image/*") },
+                    onClick = {
+                        val permissionCheck = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA)
+                        if (permissionCheck == PackageManager.PERMISSION_GRANTED) {
+                            val uri = createCameraImageUri(context)
+                            cameraImageUri.value = uri
+                            cameraLauncher.launch(uri)
+                        } else {
+                            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                        }
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp),
@@ -390,7 +406,7 @@ fun ProfileStepScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "Take Live Selfie",
-                        fontSize = 15.sp,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -482,7 +498,17 @@ fun ProfileStepScreen(
                                     color = Color(0xFF94A3B8)
                                 )
                             },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .bringIntoViewRequester(bringIntoViewRequester)
+                                .onFocusEvent { focusState ->
+                                    if (focusState.isFocused) {
+                                        coroutineScope.launch {
+                                            delay(180)
+                                            bringIntoViewRequester.bringIntoView()
+                                        }
+                                    }
+                                },
                             singleLine = true,
                             shape = RoundedCornerShape(8.dp),
                             keyboardOptions = KeyboardOptions(
@@ -511,65 +537,77 @@ fun ProfileStepScreen(
                 }
 
                 Spacer(modifier = Modifier.height(20.dp))
-            }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // =====================================================
-            // BOTTOM ACTION BUTTONS: Back & Continue
-            // =====================================================
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                OutlinedButton(
-                    onClick = onBack,
-                    shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, Color(0xFFCBD5E1)),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = KarmikaColors.LightTextPrimary
-                    ),
+                // =====================================================
+                // BOTTOM ACTION BUTTONS: Back & Continue (Scrolls with main body screen)
+                // =====================================================
+                Row(
                     modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp)
+                        .fillMaxWidth()
+                        .padding(bottom = 48.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "Back",
-                        style = KarmikaTypography.Label.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                    )
-                }
+                    OutlinedButton(
+                        onClick = onBack,
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, Color(0xFFCBD5E1)),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = KarmikaColors.LightTextPrimary
+                        ),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Back",
+                            style = KarmikaTypography.Label.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        )
+                    }
 
-                Button(
-                    onClick = onContinue,
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = KarmikaColors.Primary,
-                        contentColor = Color.White
-                    ),
-                    modifier = Modifier
-                        .weight(1.5f)
-                        .height(48.dp),
-                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 1.dp)
-                ) {
-                    Text(
-                        text = "Continue",
-                        style = KarmikaTypography.Label.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = "Continue",
-                        modifier = Modifier.size(16.dp)
-                    )
+                    Button(
+                        onClick = {
+                            viewModel.saveProfileDetails()
+                            onContinue()
+                        },
+                        shape = RoundedCornerShape(10.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = KarmikaColors.Primary,
+                            contentColor = Color.White
+                        ),
+                        modifier = Modifier
+                            .weight(1.5f)
+                            .height(48.dp),
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 1.dp)
+                    ) {
+                        Text(
+                            text = "Continue",
+                            style = KarmikaTypography.Label.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = "Continue",
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
                 }
             }
         }
     }
+}
+
+private fun createCameraImageUri(context: Context): Uri {
+    val file = File(context.cacheDir, "selfie_${System.currentTimeMillis()}.jpg")
+    return FileProvider.getUriForFile(
+        context,
+        "${context.packageName}.fileprovider",
+        file
+    )
 }

@@ -22,9 +22,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
+import androidx.compose.material.icons.outlined.AcUnit
+import androidx.compose.material.icons.outlined.Carpenter
+import androidx.compose.material.icons.outlined.CleaningServices
+import androidx.compose.material.icons.outlined.ElectricalServices
+import androidx.compose.material.icons.outlined.FormatPaint
+import androidx.compose.material.icons.outlined.Plumbing
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.FilterList
-import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -38,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -51,7 +57,6 @@ private val BorderGreen = Color(0xFFD9EDE2)
 private val PrimaryGreen = Color(0xFF078B5A)
 private val DarkText = Color(0xFF10251D)
 private val SecondaryText = Color(0xFF718078)
-private val StarColor = Color(0xFFFFB000)
 
 @Composable
 fun ServicesScreen(
@@ -85,6 +90,7 @@ fun ServicesScreen(
             modifier = Modifier.fillMaxSize()
         ) {
             ServicesHeader(
+                categoryId = categoryId,
                 title = categoryTitle,
                 serviceCount = services.size,
                 onBackClick = onBackClick
@@ -98,10 +104,10 @@ fun ServicesScreen(
                     contentPadding = PaddingValues(
                         start = 14.dp,
                         end = 14.dp,
-                        top = 10.dp,
+                        top = 8.dp,
                         bottom = 20.dp
                     ),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     item {
                         Row(
@@ -116,6 +122,7 @@ fun ServicesScreen(
                             Text(
                                 text = "${services.size} Services",
                                 style = MaterialTheme.typography.titleMedium.copy(
+                                    fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold
                                 ),
                                 color = DarkText
@@ -162,6 +169,7 @@ fun ServicesScreen(
 
 @Composable
 private fun ServicesHeader(
+    categoryId: String,
     title: String,
     serviceCount: Int,
     onBackClick: () -> Unit
@@ -175,15 +183,15 @@ private fun ServicesHeader(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    horizontal = 14.dp,
-                    vertical = 12.dp
+                    horizontal = 12.dp,
+                    vertical = 6.dp
                 ),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(
                 onClick = onBackClick,
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(34.dp)
                     .clip(CircleShape)
                     .background(CardColor)
                     .border(
@@ -196,24 +204,25 @@ private fun ServicesHeader(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = "Back",
                     tint = DarkText,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
 
             Spacer(modifier = Modifier.width(10.dp))
 
+            val theme = getCategoryTheme(categoryId, title)
             Box(
                 modifier = Modifier
-                    .size(46.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(SoftGreen),
+                    .size(38.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(theme.backgroundColor),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Build,
+                    imageVector = theme.icon,
                     contentDescription = "Service category",
-                    tint = PrimaryGreen,
-                    modifier = Modifier.size(25.dp)
+                    tint = theme.iconColor,
+                    modifier = Modifier.size(20.dp)
                 )
             }
 
@@ -221,12 +230,12 @@ private fun ServicesHeader(
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(1.dp)
+                verticalArrangement = Arrangement.spacedBy(0.dp)
             ) {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleLarge.copy(
-                        fontSize = 20.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     ),
                     color = DarkText,
@@ -236,7 +245,7 @@ private fun ServicesHeader(
 
                 Text(
                     text = "$serviceCount services available",
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
                     color = SecondaryText
                 )
             }
@@ -256,9 +265,9 @@ private fun ServiceItemCard(
             .border(
                 width = 1.dp,
                 color = BorderGreen,
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(14.dp)
             ),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
             containerColor = CardColor
         ),
@@ -272,31 +281,32 @@ private fun ServiceItemCard(
                 .padding(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            val theme = getCategoryTheme(service.categoryId, service.name)
             Box(
                 modifier = Modifier
-                    .size(78.dp)
-                    .clip(RoundedCornerShape(13.dp))
-                    .background(SoftGreen),
+                    .size(52.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(theme.backgroundColor),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Build,
+                    imageVector = theme.icon,
                     contentDescription = service.name,
-                    tint = PrimaryGreen,
-                    modifier = Modifier.size(36.dp)
+                    tint = theme.iconColor,
+                    modifier = Modifier.size(24.dp)
                 )
             }
 
-            Spacer(modifier = Modifier.width(11.dp))
+            Spacer(modifier = Modifier.width(10.dp))
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(3.dp)
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Text(
                     text = service.name,
                     style = MaterialTheme.typography.titleMedium.copy(
-                        fontSize = 15.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     ),
                     color = DarkText,
@@ -307,76 +317,22 @@ private fun ServiceItemCard(
                 Text(
                     text = service.description,
                     style = MaterialTheme.typography.bodySmall.copy(
+                        fontSize = 11.sp,
                         lineHeight = 15.sp
                     ),
                     color = SecondaryText,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
-
-                Text(
-                    text = service.companyName,
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.Medium
-                    ),
-                    color = PrimaryGreen,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Star,
-                        contentDescription = "Rating",
-                        tint = StarColor,
-                        modifier = Modifier.size(15.dp)
-                    )
-
-                    Spacer(modifier = Modifier.width(3.dp))
-
-                    Text(
-                        text = "${service.rating}",
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = DarkText
-                    )
-
-                    Text(
-                        text = " (${service.reviewCount})",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = SecondaryText
-                    )
-
-                    Spacer(modifier = Modifier.weight(1f))
-
-                    Text(
-                        text = "From ",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = SecondaryText
-                    )
-
-                    Text(
-                        text = "₹${service.price}",
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = PrimaryGreen
-                    )
-                }
             }
 
-            Spacer(modifier = Modifier.width(5.dp))
+            Spacer(modifier = Modifier.width(8.dp))
 
             Icon(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowForwardIos,
                 contentDescription = "View service details",
                 tint = SecondaryText,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(14.dp)
             )
         }
     }
@@ -423,6 +379,52 @@ private fun EmptyServicesView() {
                 color = SecondaryText
             )
         }
+    }
+}
+
+internal data class CategoryTheme(
+    val icon: ImageVector,
+    val iconColor: Color,
+    val backgroundColor: Color
+)
+
+internal fun getCategoryTheme(categoryId: String, serviceName: String): CategoryTheme {
+    return when {
+        categoryId == "cleaning" || serviceName.contains("Clean", true) -> CategoryTheme(
+            icon = Icons.Outlined.CleaningServices,
+            iconColor = Color(0xFF16A34A),
+            backgroundColor = Color(0xFFE8F7EE)
+        )
+        categoryId == "plumbing" || serviceName.contains("Plumb", true) || serviceName.contains("Pipe", true) || serviceName.contains("Tap", true) -> CategoryTheme(
+            icon = Icons.Outlined.Plumbing,
+            iconColor = Color(0xFF2563EB),
+            backgroundColor = Color(0xFFE8F0FF)
+        )
+        categoryId == "electrician" || serviceName.contains("Electric", true) || serviceName.contains("Wiring", true) -> CategoryTheme(
+            icon = Icons.Outlined.ElectricalServices,
+            iconColor = Color(0xFFF59E0B),
+            backgroundColor = Color(0xFFFFF1DF)
+        )
+        categoryId == "ac_repair" || serviceName.contains("AC", true) || serviceName.contains("Air", true) -> CategoryTheme(
+            icon = Icons.Outlined.AcUnit,
+            iconColor = Color(0xFF0284C7),
+            backgroundColor = Color(0xFFE0F2FE)
+        )
+        categoryId == "painting" || serviceName.contains("Paint", true) -> CategoryTheme(
+            icon = Icons.Outlined.FormatPaint,
+            iconColor = Color(0xFF9333EA),
+            backgroundColor = Color(0xFFF3E8FF)
+        )
+        categoryId == "carpentry" || serviceName.contains("Carpent", true) || serviceName.contains("Wood", true) -> CategoryTheme(
+            icon = Icons.Outlined.Carpenter,
+            iconColor = Color(0xFF92400E),
+            backgroundColor = Color(0xFFF5EBDD)
+        )
+        else -> CategoryTheme(
+            icon = Icons.Rounded.Build,
+            iconColor = PrimaryGreen,
+            backgroundColor = SoftGreen
+        )
     }
 }
 

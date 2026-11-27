@@ -28,6 +28,7 @@ import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -45,9 +46,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.karmika.R
 import com.example.karmika.core.ui.components.KarmikaButton
+import com.example.karmika.core.ui.components.TopToast
 import com.example.karmika.core.ui.designsystem.KarmikaColors
 import com.example.karmika.core.ui.designsystem.KarmikaDimensions
 import com.example.karmika.core.ui.designsystem.KarmikaTypography
+import kotlinx.coroutines.delay
 
 @Composable
 fun LoginScreen(
@@ -58,26 +61,51 @@ fun LoginScreen(
     onBackToHomeClick: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var toastMessage by remember { mutableStateOf<String?>(null) }
+    var isErrorToast by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        viewModel.resetState()
+    }
 
     LaunchedEffect(state.loginSuccessful) {
         if (state.loginSuccessful) {
+            toastMessage = "You have successfully logged in"
+            isErrorToast = false
+            delay(800)
             onLoginSuccess()
         }
     }
 
-    LoginContent(
-        state = state,
-        onEmailChanged = viewModel::onEmailChanged,
-        onPasswordChanged = viewModel::onPasswordChanged,
-        onLoginClick = viewModel::login,
-        onRegisterClick = onRegisterClick,
-        onForgotPasswordClick = onForgotPasswordClick,
-        onBackToHomeClick = onBackToHomeClick
-    )
+    LaunchedEffect(state.errorMessage) {
+        state.errorMessage?.let { msg ->
+            toastMessage = msg
+            isErrorToast = true
+        }
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        TopToast(message = toastMessage, isError = isErrorToast, onDismiss = { toastMessage = null })
+        Scaffold(
+            containerColor = KarmikaColors.LightSurface
+        ) { paddingValues ->
+            LoginContent(
+                modifier = Modifier.padding(paddingValues),
+                state = state,
+                onEmailChanged = viewModel::onEmailChanged,
+                onPasswordChanged = viewModel::onPasswordChanged,
+                onLoginClick = viewModel::login,
+                onRegisterClick = onRegisterClick,
+                onForgotPasswordClick = onForgotPasswordClick,
+                onBackToHomeClick = onBackToHomeClick
+            )
+        }
+    }
 }
 
 @Composable
 private fun LoginContent(
+    modifier: Modifier = Modifier,
     state: LoginUiState,
     onEmailChanged: (String) -> Unit,
     onPasswordChanged: (String) -> Unit,
@@ -89,7 +117,7 @@ private fun LoginContent(
     var passwordVisible by remember { mutableStateOf(false) }
 
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .background(KarmikaColors.LightSurface)
             .statusBarsPadding()
@@ -134,7 +162,7 @@ private fun LoginContent(
                     )
                 }
 
-                // SIGN UP BUTTON (Flat container with no material ripple or shadow)
+                // SIGN UP BUTTON
                 Row(
                     modifier = Modifier
                         .background(
@@ -143,7 +171,7 @@ private fun LoginContent(
                         )
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
-                            indication = null, // Suppresses hover and press overlay effects
+                            indication = null,
                             onClick = onRegisterClick
                         )
                         .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -165,14 +193,8 @@ private fun LoginContent(
                 }
             }
 
-            // =================================================
-            // SPACE BEFORE TITLE
-            // =================================================
             Spacer(modifier = Modifier.height(48.dp))
 
-            // =================================================
-            // TITLE
-            // =================================================
             Text(
                 text = "Sign In",
                 color = KarmikaColors.LightTextPrimary,
@@ -181,9 +203,6 @@ private fun LoginContent(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // =================================================
-            // EMAIL / USERNAME
-            // =================================================
             OutlinedTextField(
                 value = state.email,
                 onValueChange = onEmailChanged,
@@ -209,9 +228,6 @@ private fun LoginContent(
 
             Spacer(modifier = Modifier.height(KarmikaDimensions.SpaceMedium))
 
-            // =================================================
-            // PASSWORD
-            // =================================================
             OutlinedTextField(
                 value = state.password,
                 onValueChange = onPasswordChanged,
@@ -259,8 +275,6 @@ private fun LoginContent(
                 shape = RoundedCornerShape(KarmikaDimensions.RadiusExtraLarge)
             )
 
-
-
             state.errorMessage?.let { message ->
                 Text(
                     text = message,
@@ -271,9 +285,7 @@ private fun LoginContent(
                         .padding(top = KarmikaDimensions.SpaceSmall)
                 )
             }
-            // =================================================
-            // FORGOT PASSWORD
-            // =================================================
+
             TextButton(
                 onClick = onForgotPasswordClick,
                 modifier = Modifier.align(Alignment.Start),
@@ -291,9 +303,6 @@ private fun LoginContent(
 
             Spacer(modifier = Modifier.height(KarmikaDimensions.SpaceSmall))
 
-            // =================================================
-            // SIGN IN BUTTON
-            // =================================================
             KarmikaButton(
                 text = "Sign In",
                 onClick = onLoginClick,

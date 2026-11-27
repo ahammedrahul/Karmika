@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -49,7 +48,7 @@ fun ProfileMenuSection(
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         // Section Header Row (Title & Optional "Manage >")
         if (sectionTitle != null || onManageClick != null) {
@@ -65,7 +64,7 @@ fun ProfileMenuSection(
                         text = sectionTitle,
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.Bold,
-                            fontSize = 17.sp
+                            fontSize = 15.sp
                         ),
                         color = Color(0xFF0F172A)
                     )
@@ -82,7 +81,7 @@ fun ProfileMenuSection(
                             text = "Manage",
                             style = MaterialTheme.typography.labelLarge.copy(
                                 fontWeight = FontWeight.SemiBold,
-                                fontSize = 14.sp
+                                fontSize = 13.sp
                             ),
                             color = Color(0xFF0D6338)
                         )
@@ -90,7 +89,7 @@ fun ProfileMenuSection(
                             imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                             contentDescription = null,
                             tint = Color(0xFF0D6338),
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                     }
                 }
@@ -101,7 +100,7 @@ fun ProfileMenuSection(
         if (isGrid) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 items.forEach { item ->
                     Box(modifier = Modifier.weight(1f)) {
@@ -112,7 +111,7 @@ fun ProfileMenuSection(
         } else {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(18.dp),
                 color = Color.White,
                 shadowElevation = 0.5.dp
             ) {
@@ -140,25 +139,25 @@ fun ProfileMenuItem(item: ProfileMenuItemData) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable { item.onClick() }
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
-                .size(46.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .size(42.dp)
+                .clip(RoundedCornerShape(12.dp))
                 .background(item.iconBgColor),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = item.icon,
                 contentDescription = null,
-                modifier = Modifier.size(22.dp),
+                modifier = Modifier.size(20.dp),
                 tint = item.iconTint
             )
         }
 
-        Spacer(modifier = Modifier.width(14.dp))
+        Spacer(modifier = Modifier.width(12.dp))
 
         Column(
             modifier = Modifier.weight(1f),
@@ -168,7 +167,7 @@ fun ProfileMenuItem(item: ProfileMenuItemData) {
                 text = item.title,
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp
+                    fontSize = 14.sp
                 ),
                 color = Color(0xFF0F172A)
             )
@@ -176,20 +175,20 @@ fun ProfileMenuItem(item: ProfileMenuItemData) {
             if (!item.subtitle.isNullOrEmpty()) {
                 Text(
                     text = item.subtitle,
-                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp, lineHeight = 15.sp),
                     color = Color(0xFF64748B),
                     maxLines = 2
                 )
             }
         }
 
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(6.dp))
 
         Icon(
             imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
             contentDescription = null,
             tint = Color(0xFF94A3B8),
-            modifier = Modifier.size(20.dp)
+            modifier = Modifier.size(18.dp)
         )
     }
 }
@@ -200,32 +199,32 @@ fun GridProfileMenuItem(item: ProfileMenuItemData) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable { item.onClick() },
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(18.dp),
         color = Color.White,
         shadowElevation = 0.5.dp
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
+                .padding(horizontal = 10.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(42.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(10.dp))
                     .background(item.iconBgColor),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = item.icon,
                     contentDescription = null,
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(18.dp),
                     tint = item.iconTint
                 )
             }
 
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width(8.dp))
 
             Column(
                 modifier = Modifier.weight(1f),
@@ -235,19 +234,22 @@ fun GridProfileMenuItem(item: ProfileMenuItemData) {
                     text = item.title,
                     style = MaterialTheme.typography.titleSmall.copy(
                         fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp
+                        fontSize = 12.sp,
+                        lineHeight = 15.sp
                     ),
                     color = Color(0xFF0F172A),
-                    maxLines = 1
+                    maxLines = 2
                 )
 
                 if (!item.subtitle.isNullOrEmpty()) {
                     Text(
                         text = item.subtitle,
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp),
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            fontSize = 10.sp,
+                            lineHeight = 12.sp
+                        ),
                         color = Color(0xFF64748B),
-                        maxLines = 2,
-                        lineHeight = 12.sp
+                        maxLines = 2
                     )
                 }
             }
@@ -256,7 +258,7 @@ fun GridProfileMenuItem(item: ProfileMenuItemData) {
                 imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                 contentDescription = null,
                 tint = Color(0xFF94A3B8),
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(14.dp)
             )
         }
     }

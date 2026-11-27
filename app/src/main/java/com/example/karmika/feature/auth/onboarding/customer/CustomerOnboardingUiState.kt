@@ -11,5 +11,7 @@ data class CustomerOnboardingUiState(
     val postalCode: String = "",
     val postalCodeError: String? = null,
     val country: String = "India",
-    val isSubmitting: Boolean = false
+    val isSubmitting: Boolean = false,
+    val errorMessage: String? = null,
+    val onboardingSuccess: Boolean = false
 )

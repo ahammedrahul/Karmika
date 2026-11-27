@@ -13,92 +13,76 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.NotificationsNone
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
+enum class NotificationType {
+    BOOKING, REMINDER, SUCCESS, CANCELLED
+}
+
+data class CustomerNotification(
+    val id: String,
+    val title: String,
+    val message: String,
+    val time: String,
+    val type: NotificationType,
+    val isRead: Boolean = false
+)
 
 @Composable
 fun CustomerNotificationScreen(
     modifier: Modifier = Modifier,
     onBack: () -> Unit = {},
-    onMarkAllRead: () -> Unit = {}
+    viewModel: CustomerNotificationViewModel = hiltViewModel()
 ) {
     val screenBg = Color(0xFFF7FBF9)
+    val notifications by viewModel.notifications.collectAsStateWithLifecycle()
 
-    // =====================================================
-    // SAMPLE NOTIFICATIONS DATA
-    // =====================================================
-    val notifications = listOf(
-        CustomerNotification(
-            id = "1",
-            title = "Booking Confirmed",
-            message = "Your plumbing service has been confirmed for tomorrow.",
-            time = "10 min ago",
-            type = NotificationType.BOOKING,
-            isRead = false
-        ),
-        CustomerNotification(
-            id = "2",
-            title = "Service Reminder",
-            message = "Your home cleaning service is scheduled for tomorrow at 10:00 AM.",
-            time = "2 hours ago",
-            type = NotificationType.REMINDER,
-            isRead = false
-        ),
-        CustomerNotification(
-            id = "3",
-            title = "Booking Completed",
-            message = "Your electrical maintenance service has been completed successfully.",
-            time = "Yesterday",
-            type = NotificationType.SUCCESS,
-            isRead = true
-        ),
-        CustomerNotification(
-            id = "4",
-            title = "Booking Cancelled",
-            message = "Your pest control service booking was cancelled as requested.",
-            time = "2 days ago",
-            type = NotificationType.CANCELLED,
-            isRead = true
-        )
-    )
+    val permissionState = com.example.karmika.core.ui.components.rememberNotificationPermissionState()
+
+    // Automatically mark all notifications as read when user visits the notification screen
+    LaunchedEffect(Unit) {
+        viewModel.markAllAsRead()
+    }
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(screenBg)
     ) {
-
-        // =================================================
         // HEADER
-        // =================================================
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(Color.White)
                 .padding(horizontal = 8.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -119,37 +103,43 @@ fun CustomerNotificationScreen(
                 color = Color(0xFF0F172A),
                 modifier = Modifier.weight(1f)
             )
-
-            if (notifications.any { !it.isRead }) {
-                TextButton(onClick = onMarkAllRead) {
-                    Text(
-                        text = "Mark as read",
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontWeight = FontWeight.SemiBold
-                        ),
-                        color = Color(0xFF0D6338)
-                    )
-                }
-            }
         }
 
-        // =================================================
-        // NOTIFICATION LIST CONTENT
-        // =================================================
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(Color(0xFFE2E8F0))
+        )
+
+        // NOTIFICATION PERMISSION WARNING BANNER (If permission is not granted)
+        if (!permissionState.isPermissionGranted) {
+            com.example.karmika.core.ui.components.NotificationPermissionBanner(
+                modifier = Modifier.padding(16.dp),
+                onRequestPermission = {
+                    permissionState.onRequestPermission()
+                }
+            )
+        }
+
+        // NOTIFICATION LIST
         if (notifications.isEmpty()) {
             EmptyNotifications()
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                contentPadding = PaddingValues(0.dp),
+                verticalArrangement = Arrangement.spacedBy(0.dp)
             ) {
                 items(notifications, key = { it.id }) { notification ->
                     NotificationItem(
                         notification = notification,
-                        onClick = {
-                            // Handle click navigation/action
-                        }
+                        onClick = {},
+                        onDeleteClick = { viewModel.deleteNotification(notification.id) }
+                    )
+                    HorizontalDivider(
+                        color = Color(0xFFE2E8F0),
+                        thickness = 0.8.dp
                     )
                 }
             }
@@ -157,87 +147,48 @@ fun CustomerNotificationScreen(
     }
 }
 
-// =========================================================
-// DATA MODELS
-// =========================================================
-private data class CustomerNotification(
-    val id: String,
-    val title: String,
-    val message: String,
-    val time: String,
-    val type: NotificationType,
-    val isRead: Boolean
-)
-
-private enum class NotificationType(
-    val icon: ImageVector,
-    val iconTint: Color,
-    val badgeBgColor: Color
-) {
-    BOOKING(
-        icon = Icons.Rounded.CalendarToday,
-        iconTint = Color(0xFF2563EB),       // Deep Blue
-        badgeBgColor = Color(0xFFDBEAFE)    // Soft Blue
-    ),
-    REMINDER(
-        icon = Icons.Rounded.Notifications,
-        iconTint = Color(0xFFD97706),       // Warm Amber
-        badgeBgColor = Color(0xFFFEF3C7)    // Soft Amber
-    ),
-    SUCCESS(
-        icon = Icons.Rounded.CheckCircle,
-        iconTint = Color(0xFF059669),       // Emerald Green
-        badgeBgColor = Color(0xFFD1FAE5)    // Soft Green
-    ),
-    CANCELLED(
-        icon = Icons.Rounded.Cancel,
-        iconTint = Color(0xFFDC2626),       // Crimson Red
-        badgeBgColor = Color(0xFFFEE2E2)    // Soft Red
-    )
-}
-
-// =========================================================
-// NOTIFICATION ITEM CARD
-// =========================================================
 @Composable
 private fun NotificationItem(
     notification: CustomerNotification,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onDeleteClick: () -> Unit
 ) {
+    val (icon, iconTint, iconBg) = when (notification.type) {
+        NotificationType.BOOKING -> Triple(Icons.Rounded.CalendarToday, Color(0xFF3B82F6), Color(0xFFDBEAFE))
+        NotificationType.REMINDER -> Triple(Icons.Rounded.Notifications, Color(0xFFF59E0B), Color(0xFFFEF3C7))
+        NotificationType.SUCCESS -> Triple(Icons.Rounded.CheckCircle, Color(0xFF10B981), Color(0xFFD1FAE5))
+        NotificationType.CANCELLED -> Triple(Icons.Rounded.Cancel, Color(0xFFEF4444), Color(0xFFFEE2E2))
+    }
+
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() },
-        shape = RoundedCornerShape(20.dp),
-        color = if (notification.isRead) Color.White else Color(0xFFF0FDF4),
-        shadowElevation = if (notification.isRead) 0.5.dp else 1.dp
+        shape = RoundedCornerShape(0.dp),
+        color = if (notification.isRead) Color.White else Color(0xFFF0FDF4)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.Top
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-
-            // Type Icon with customized Background Badge
             Box(
                 modifier = Modifier
-                    .size(46.dp)
+                    .size(38.dp)
                     .clip(CircleShape)
-                    .background(notification.type.badgeBgColor),
+                    .background(iconBg),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = notification.type.icon,
+                    imageVector = icon,
                     contentDescription = null,
-                    modifier = Modifier.size(22.dp),
-                    tint = notification.type.iconTint
+                    tint = iconTint,
+                    modifier = Modifier.size(20.dp)
                 )
             }
 
-            Spacer(modifier = Modifier.width(14.dp))
-
-            // Notification Details
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -249,48 +200,41 @@ private fun NotificationItem(
                 ) {
                     Text(
                         text = notification.title,
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = if (!notification.isRead) FontWeight.Bold else FontWeight.SemiBold,
-                            fontSize = 15.sp
-                        ),
-                        color = Color(0xFF0F172A),
-                        modifier = Modifier.weight(1f)
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF0F172A)
                     )
 
-                    // Unread Dot Indicator
-                    if (!notification.isRead) {
-                        Box(
-                            modifier = Modifier
-                                .padding(start = 6.dp)
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(Color(0xFF0D6338))
-                        )
-                    }
+                    Text(
+                        text = notification.time,
+                        fontSize = 11.sp,
+                        color = Color(0xFF94A3B8)
+                    )
                 }
 
                 Text(
                     text = notification.message,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                    color = Color(0xFF475569),
-                    lineHeight = 18.sp
+                    fontSize = 12.sp,
+                    color = Color(0xFF64748B),
+                    lineHeight = 16.sp
                 )
+            }
 
-                Spacer(modifier = Modifier.height(2.dp))
-
-                Text(
-                    text = notification.time,
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                    color = Color(0xFF94A3B8)
+            IconButton(
+                onClick = onDeleteClick,
+                modifier = Modifier.size(28.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Delete,
+                    contentDescription = "Delete notification",
+                    tint = Color(0xFF94A3B8),
+                    modifier = Modifier.size(18.dp)
                 )
             }
         }
     }
 }
 
-// =========================================================
-// EMPTY STATE
-// =========================================================
 @Composable
 private fun EmptyNotifications() {
     Column(
@@ -300,37 +244,27 @@ private fun EmptyNotifications() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Box(
-            modifier = Modifier
-                .size(80.dp)
-                .clip(CircleShape)
-                .background(Color(0xFFEAF5EF)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.NotificationsNone,
-                contentDescription = null,
-                modifier = Modifier.size(40.dp),
-                tint = Color(0xFF0D6338)
-            )
-        }
+        Icon(
+            imageVector = Icons.Rounded.NotificationsNone,
+            contentDescription = null,
+            tint = Color(0xFF94A3B8),
+            modifier = Modifier.size(64.dp)
+        )
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         Text(
             text = "No Notifications",
-            style = MaterialTheme.typography.titleMedium.copy(
-                fontWeight = FontWeight.Bold,
-                fontSize = 18.sp
-            ),
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
             color = Color(0xFF0F172A)
         )
 
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "You're all caught up! Check back later for updates on your bookings.",
-            style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+            text = "You don't have any notifications right now.",
+            fontSize = 13.sp,
             color = Color(0xFF64748B)
         )
     }

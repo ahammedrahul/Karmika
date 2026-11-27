@@ -1,106 +1,151 @@
 package com.example.karmika.feature.auth.onboarding.customer
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.karmika.core.data.network.KarmikaApi
+import com.example.karmika.core.data.session.UserSession
+import com.example.karmika.data.auth.remote.request.AddressRequest
+import com.example.karmika.data.auth.remote.request.UserOnboardingRequest
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import retrofit2.HttpException
+import java.io.IOException
+import javax.inject.Inject
 
-class CustomerOnboardingViewModel : ViewModel() {
+@HiltViewModel
+class CustomerOnboardingViewModel @Inject constructor(
+    private val karmikaApi: KarmikaApi,
+    private val userSession: UserSession
+) : ViewModel() {
 
-    // =====================================================
-    // UI STATE
-    // =====================================================
-
-    private val _uiState = MutableStateFlow(
-        CustomerOnboardingUiState()
-    )
-
-    val uiState: StateFlow<CustomerOnboardingUiState> =
-        _uiState.asStateFlow()
-
-
-    // =====================================================
-    // STREET ADDRESS
-    // =====================================================
+    private val _uiState = MutableStateFlow(CustomerOnboardingUiState())
+    val uiState: StateFlow<CustomerOnboardingUiState> = _uiState.asStateFlow()
 
     fun onStreetAddressChanged(value: String) {
-
         _uiState.value = _uiState.value.copy(
             streetAddress = value,
-            streetAddressError = null
+            streetAddressError = null,
+            errorMessage = null
         )
     }
-
-
-    // =====================================================
-    // APARTMENT / FLOOR / LANDMARK
-    // =====================================================
 
     fun onApartmentChanged(value: String) {
-
         _uiState.value = _uiState.value.copy(
-            apartment = value
+            apartment = value,
+            errorMessage = null
         )
     }
-
-
-    // =====================================================
-    // CITY
-    // =====================================================
 
     fun onCityChanged(value: String) {
-
         _uiState.value = _uiState.value.copy(
             city = value,
-            cityError = null
+            cityError = null,
+            errorMessage = null
         )
     }
-
-
-    // =====================================================
-    // STATE / REGION
-    // =====================================================
 
     fun onStateChanged(value: String) {
-
         _uiState.value = _uiState.value.copy(
             state = value,
-            stateError = null
+            stateError = null,
+            errorMessage = null
         )
     }
-
-
-    // =====================================================
-    // POSTAL / PIN CODE
-    // =====================================================
 
     fun onPostalCodeChanged(value: String) {
-
         _uiState.value = _uiState.value.copy(
             postalCode = value,
-            postalCodeError = null
+            postalCodeError = null,
+            errorMessage = null
         )
     }
-
-
-    // =====================================================
-    // COUNTRY
-    // =====================================================
 
     fun onCountryChanged(value: String) {
-
         _uiState.value = _uiState.value.copy(
-            country = value
+            country = value,
+            errorMessage = null
         )
     }
 
+    fun validateAndSubmit(onSuccess: () -> Unit) {
+        if (!validateAddress()) return
 
-    // =====================================================
-    // VALIDATE ADDRESS
-    // =====================================================
+        val currentState = _uiState.value
+        val profilePicture = userSession.currentUser.value.profilePicture
+
+        val request = UserOnboardingRequest(
+            role = "user",
+            address = AddressRequest(
+                line1 = currentState.streetAddress.trim(),
+                line2 = currentState.apartment.trim().ifBlank { null },
+                city = currentState.city.trim(),
+                state = currentState.state.trim(),
+                postalCode = currentState.postalCode.trim(),
+                country = currentState.country.trim().ifBlank { "India" }
+            ),
+            profilePicture = profilePicture
+        )
+
+        viewModelScope.launch {
+            _uiState.value = currentState.copy(
+                isSubmitting = true,
+                errorMessage = null
+            )
+
+            try {
+                val response = karmikaApi.submitUserOnboarding(request)
+
+                if (!response.success || response.data == null) {
+                    _uiState.value = _uiState.value.copy(
+                        isSubmitting = false,
+                        errorMessage = response.message ?: "Onboarding failed. Please try again."
+                    )
+                    return@launch
+                }
+
+                userSession.updateUser(
+                    role = "user",
+                    onboardingCompleted = true,
+                    city = currentState.city.trim(),
+                    state = currentState.state.trim()
+                )
+
+                _uiState.value = _uiState.value.copy(
+                    isSubmitting = false,
+                    onboardingSuccess = true
+                )
+
+                onSuccess()
+
+            } catch (e: HttpException) {
+                val errorMsg = when (e.code()) {
+                    401 -> "Unauthorized. Please log in again."
+                    403 -> "Access forbidden."
+                    409 -> "User has already completed onboarding."
+                    else -> "Failed to submit onboarding details (${e.code()})."
+                }
+                _uiState.value = _uiState.value.copy(
+                    isSubmitting = false,
+                    errorMessage = errorMsg
+                )
+            } catch (e: IOException) {
+                _uiState.value = _uiState.value.copy(
+                    isSubmitting = false,
+                    errorMessage = "Network error. Please check your connection."
+                )
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(
+                    isSubmitting = false,
+                    errorMessage = e.message ?: "An unexpected error occurred."
+                )
+            }
+        }
+    }
 
     fun validateAddress(): Boolean {
-
         val currentState = _uiState.value
 
         var streetAddressError: String? = null
@@ -108,81 +153,30 @@ class CustomerOnboardingViewModel : ViewModel() {
         var stateError: String? = null
         var postalCodeError: String? = null
 
-
-        // -------------------------------------------------
-        // STREET ADDRESS
-        // -------------------------------------------------
-
         if (currentState.streetAddress.isBlank()) {
-
-            streetAddressError =
-                "Street address is required"
+            streetAddressError = "Street address is required"
         }
-
-
-        // -------------------------------------------------
-        // CITY
-        // -------------------------------------------------
 
         if (currentState.city.isBlank()) {
-
-            cityError =
-                "City is required"
+            cityError = "City is required"
         }
-
-
-        // -------------------------------------------------
-        // STATE / REGION
-        // -------------------------------------------------
 
         if (currentState.state.isBlank()) {
-
-            stateError =
-                "State / Region is required"
+            stateError = "State / Region is required"
         }
-
-
-        // -------------------------------------------------
-        // POSTAL / PIN CODE
-        // -------------------------------------------------
 
         if (currentState.postalCode.isBlank()) {
-
-            postalCodeError =
-                "Postal / PIN code is required"
-
-        } else if (
-            !currentState.postalCode.all { it.isDigit() }
-        ) {
-
-            postalCodeError =
-                "Enter a valid PIN code"
+            postalCodeError = "Postal / PIN code is required"
+        } else if (!currentState.postalCode.all { it.isDigit() }) {
+            postalCodeError = "Enter a valid PIN code"
         }
 
-
-        // =================================================
-        // UPDATE UI STATE
-        // =================================================
-
         _uiState.value = currentState.copy(
-
-            streetAddressError =
-                streetAddressError,
-
-            cityError =
-                cityError,
-
-            stateError =
-                stateError,
-
-            postalCodeError =
-                postalCodeError
+            streetAddressError = streetAddressError,
+            cityError = cityError,
+            stateError = stateError,
+            postalCodeError = postalCodeError
         )
-
-
-        // =================================================
-        // RETURN VALIDATION RESULT
-        // =================================================
 
         return streetAddressError == null &&
                 cityError == null &&

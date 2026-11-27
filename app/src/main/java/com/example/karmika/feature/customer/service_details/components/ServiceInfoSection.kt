@@ -37,13 +37,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// Light Green Theme Palette
 private val WhiteBackground = Color(0xFFFFFFFF)
-private val LightGreenSurface = Color(0xFFF4FBF7)
-private val LightGreenBorder = Color(0xFFE0F2E9)
-private val PrimaryGreen = Color(0xFF2E7D32)
-private val DarkText = Color(0xFF1B251E)
-private val SubtitleText = Color(0xFF6C7A70)
+private val LightGreenSurface = Color(0xFFE8F7EE)
+private val LightGreenBorder = Color(0xFFD9EDE2)
+private val PrimaryGreen = Color(0xFF047D37)
+private val DarkText = Color(0xFF10251D)
+private val SubtitleText = Color(0xFF64748B)
 
 @Composable
 fun ServiceInfoSection(
@@ -59,13 +58,14 @@ fun ServiceInfoSection(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = WhiteBackground
-        )
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             // Header Section
             Row(
@@ -74,7 +74,7 @@ fun ServiceInfoSection(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(36.dp)
                         .clip(CircleShape)
                         .background(LightGreenSurface),
                     contentAlignment = Alignment.Center
@@ -83,24 +83,24 @@ fun ServiceInfoSection(
                         imageVector = Icons.Rounded.Info,
                         contentDescription = null,
                         tint = PrimaryGreen,
-                        modifier = Modifier.size(22.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                 }
 
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(10.dp))
 
                 Column {
                     Text(
                         text = "Service Information",
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.Bold,
-                            fontSize = 17.sp
+                            fontSize = 16.sp
                         ),
                         color = DarkText
                     )
                     Text(
                         text = "Overview & Key Metrics",
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
                         color = SubtitleText
                     )
                 }
@@ -110,9 +110,10 @@ fun ServiceInfoSection(
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodyMedium.copy(
-                    lineHeight = 22.sp
+                    fontSize = 13.sp,
+                    lineHeight = 19.sp
                 ),
-                color = DarkText
+                color = Color(0xFF334155)
             )
 
             HorizontalDivider(color = LightGreenBorder)
@@ -121,8 +122,8 @@ fun ServiceInfoSection(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(IntrinsicSize.Max), // Forces both children to match heights perfectly
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    .height(IntrinsicSize.Max),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 InfoStatBadge(
                     icon = Icons.Rounded.CurrencyRupee,
@@ -155,13 +156,13 @@ private fun InfoStatBadge(
             .clip(RoundedCornerShape(12.dp))
             .background(LightGreenSurface)
             .border(0.5.dp, LightGreenBorder, RoundedCornerShape(12.dp))
-            .padding(12.dp),
+            .padding(horizontal = 8.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Box(
             modifier = Modifier
-                .size(36.dp)
+                .size(30.dp)
                 .clip(CircleShape)
                 .background(WhiteBackground),
             contentAlignment = Alignment.Center
@@ -170,7 +171,7 @@ private fun InfoStatBadge(
                 imageVector = icon,
                 contentDescription = null,
                 tint = PrimaryGreen,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(15.dp)
             )
         }
 
@@ -180,7 +181,7 @@ private fun InfoStatBadge(
         ) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                 color = SubtitleText,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -190,7 +191,7 @@ private fun InfoStatBadge(
                 text = value,
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp
+                    fontSize = 14.sp
                 ),
                 color = DarkText,
                 maxLines = 1,

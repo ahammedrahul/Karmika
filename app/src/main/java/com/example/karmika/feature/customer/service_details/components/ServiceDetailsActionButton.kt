@@ -23,8 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// Light Green Theme Accent Colors
-private val PrimaryGreen = Color(0xFF2E7D32)
+private val PrimaryGreen = Color(0xFF047D37)
 private val WhiteText = Color(0xFFFFFFFF)
 
 @Composable
@@ -35,15 +34,15 @@ fun ServiceDetailsActionButton(
         onClick = onBookNowClick,
         modifier = Modifier
             .fillMaxWidth()
-            .height(52.dp),
-        shape = RoundedCornerShape(12.dp), // Reduced corner radius
+            .height(46.dp),
+        shape = RoundedCornerShape(10.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = PrimaryGreen,
             contentColor = WhiteText
         ),
         elevation = ButtonDefaults.buttonElevation(
             defaultElevation = 2.dp,
-            pressedElevation = 6.dp
+            pressedElevation = 4.dp
         )
     ) {
         Row(
@@ -53,16 +52,16 @@ fun ServiceDetailsActionButton(
             Icon(
                 imageVector = Icons.Default.CalendarMonth,
                 contentDescription = null,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(18.dp)
             )
 
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(6.dp))
 
             Text(
                 text = "Request Booking",
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp
+                    fontSize = 15.sp
                 )
             )
         }

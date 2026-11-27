@@ -46,6 +46,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -70,6 +71,9 @@ import com.example.karmika.feature.auth.onboarding.common.components.OnboardingS
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
+
 @Composable
 fun CustomerOnboardingScreen(
     viewModel: CustomerOnboardingViewModel,
@@ -80,6 +84,19 @@ fun CustomerOnboardingScreen(
     val uiState by viewModel.uiState.collectAsState()
     val scrollState = rememberScrollState()
     val focusManager = LocalFocusManager.current
+    val context = LocalContext.current
+
+    LaunchedEffect(uiState.errorMessage) {
+        uiState.errorMessage?.let { err ->
+            Toast.makeText(context, err, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    LaunchedEffect(uiState.onboardingSuccess) {
+        if (uiState.onboardingSuccess) {
+            Toast.makeText(context, "Onboarding completed successfully!", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     Box(
         modifier = modifier
@@ -93,27 +110,38 @@ fun CustomerOnboardingScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .widthIn(max = 640.dp)
-                .padding(
-                    start = KarmikaDimensions.ScreenHorizontalPadding,
-                    end = KarmikaDimensions.ScreenHorizontalPadding,
-                    top = 8.dp,
-                    bottom = 12.dp
-                )
         ) {
-            // Header (clean logo & title, no step count)
-            OnboardingHeader()
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        horizontal = KarmikaDimensions.ScreenHorizontalPadding,
+                        vertical = 4.dp
+                    )
+            ) {
+                OnboardingHeader(onBackClick = onBack)
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                OnboardingStepper(currentStep = 3)
+            }
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            OnboardingStepper(currentStep = 3)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(KarmikaColors.Border.copy(alpha = 0.6f))
+            )
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            // Main Scrollable Area with imePadding so text fields never hide behind keyboard
             BoxWithConstraints(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
+                    .padding(horizontal = KarmikaDimensions.ScreenHorizontalPadding)
                     .imePadding()
             ) {
                 val isWideScreen = maxWidth >= 520.dp
@@ -122,319 +150,313 @@ fun CustomerOnboardingScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(scrollState),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    // Page Title & Subtitle
-                    Text(
-                        text = "Your Service Address",
-                        style = KarmikaTypography.Heading2,
-                        color = KarmikaColors.LightTextPrimary
-                    )
-
-                    Text(
-                        text = "Where should our verified skilled workers provide service? This ensures prompt and accurate dispatch.",
-                        style = KarmikaTypography.BodyMedium,
-                        color = KarmikaColors.LightTextSecondary
-                    )
-
-                    Spacer(modifier = Modifier.height(2.dp))
-
-                    // Street Address Input Field
-                    ResponsiveAddressInputField(
-                        label = "Street Address / House No.",
-                        required = true,
-                        value = uiState.streetAddress,
-                        onValueChange = viewModel::onStreetAddressChanged,
-                        placeholder = "e.g. House No. 42, Sector 17–A",
-                        leadingIcon = Icons.Outlined.Home,
-                        errorMessage = uiState.streetAddressError,
-                        enabled = !uiState.isSubmitting,
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Text,
-                            imeAction = ImeAction.Next
-                        ),
-                        keyboardActions = KeyboardActions(
-                            onNext = { focusManager.moveFocus(FocusDirection.Down) }
-                        )
-                    )
-
-                    // Apartment / Landmark Input Field
-                    ResponsiveAddressInputField(
-                        label = "Apartment, Floor, Landmark (Optional)",
-                        required = false,
-                        value = uiState.apartment,
-                        onValueChange = viewModel::onApartmentChanged,
-                        placeholder = "e.g. Near City Garden, 2nd Floor",
-                        leadingIcon = Icons.Outlined.LocationOn,
-                        enabled = !uiState.isSubmitting,
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Text,
-                            imeAction = ImeAction.Next
-                        ),
-                        keyboardActions = KeyboardActions(
-                            onNext = { focusManager.moveFocus(FocusDirection.Down) }
-                        )
-                    )
-
-                    // City & State Fields (Adaptive 2-column on wider screens, stacked on small phones)
-                    if (isWideScreen) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            ResponsiveAddressInputField(
-                                label = "City",
-                                required = true,
-                                value = uiState.city,
-                                onValueChange = viewModel::onCityChanged,
-                                placeholder = "e.g. Chandigarh",
-                                leadingIcon = Icons.Outlined.LocationCity,
-                                errorMessage = uiState.cityError,
-                                enabled = !uiState.isSubmitting,
-                                keyboardOptions = KeyboardOptions(
-                                    keyboardType = KeyboardType.Text,
-                                    imeAction = ImeAction.Next
-                                ),
-                                keyboardActions = KeyboardActions(
-                                    onNext = { focusManager.moveFocus(FocusDirection.Right) }
-                                ),
-                                modifier = Modifier.weight(1f)
-                            )
-
-                            ResponsiveAddressInputField(
-                                label = "State / Region",
-                                required = true,
-                                value = uiState.state,
-                                onValueChange = viewModel::onStateChanged,
-                                placeholder = "e.g. Punjab",
-                                leadingIcon = Icons.Outlined.Map,
-                                errorMessage = uiState.stateError,
-                                enabled = !uiState.isSubmitting,
-                                keyboardOptions = KeyboardOptions(
-                                    keyboardType = KeyboardType.Text,
-                                    imeAction = ImeAction.Next
-                                ),
-                                keyboardActions = KeyboardActions(
-                                    onNext = { focusManager.moveFocus(FocusDirection.Down) }
-                                ),
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    } else {
-                        ResponsiveAddressInputField(
-                            label = "City",
-                            required = true,
-                            value = uiState.city,
-                            onValueChange = viewModel::onCityChanged,
-                            placeholder = "e.g. Chandigarh",
-                            leadingIcon = Icons.Outlined.LocationCity,
-                            errorMessage = uiState.cityError,
-                            enabled = !uiState.isSubmitting,
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Text,
-                                imeAction = ImeAction.Next
-                            ),
-                            keyboardActions = KeyboardActions(
-                                onNext = { focusManager.moveFocus(FocusDirection.Down) }
-                            )
-                        )
-
-                        ResponsiveAddressInputField(
-                            label = "State / Region",
-                            required = true,
-                            value = uiState.state,
-                            onValueChange = viewModel::onStateChanged,
-                            placeholder = "e.g. Punjab",
-                            leadingIcon = Icons.Outlined.Map,
-                            errorMessage = uiState.stateError,
-                            enabled = !uiState.isSubmitting,
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Text,
-                                imeAction = ImeAction.Next
-                            ),
-                            keyboardActions = KeyboardActions(
-                                onNext = { focusManager.moveFocus(FocusDirection.Down) }
-                            )
-                        )
-                    }
-
-                    // Postal Code & Country Fields (Adaptive 2-column on wider screens, stacked on small phones)
-                    if (isWideScreen) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            ResponsiveAddressInputField(
-                                label = "Postal / PIN Code",
-                                required = true,
-                                value = uiState.postalCode,
-                                onValueChange = viewModel::onPostalCodeChanged,
-                                placeholder = "e.g. 160017",
-                                leadingIcon = Icons.Outlined.PinDrop,
-                                errorMessage = uiState.postalCodeError,
-                                enabled = !uiState.isSubmitting,
-                                keyboardOptions = KeyboardOptions(
-                                    keyboardType = KeyboardType.Number,
-                                    imeAction = ImeAction.Next
-                                ),
-                                keyboardActions = KeyboardActions(
-                                    onNext = { focusManager.moveFocus(FocusDirection.Right) }
-                                ),
-                                modifier = Modifier.weight(1f)
-                            )
-
-                            ResponsiveAddressInputField(
-                                label = "Country",
-                                required = true,
-                                value = uiState.country,
-                                onValueChange = viewModel::onCountryChanged,
-                                placeholder = "India",
-                                leadingIcon = Icons.Outlined.Public,
-                                enabled = !uiState.isSubmitting,
-                                keyboardOptions = KeyboardOptions(
-                                    keyboardType = KeyboardType.Text,
-                                    imeAction = ImeAction.Done
-                                ),
-                                keyboardActions = KeyboardActions(
-                                    onDone = {
-                                        focusManager.clearFocus()
-                                        if (viewModel.validateAddress()) {
-                                            onContinue()
-                                        }
-                                    }
-                                ),
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    } else {
-                        ResponsiveAddressInputField(
-                            label = "Postal / PIN Code",
-                            required = true,
-                            value = uiState.postalCode,
-                            onValueChange = viewModel::onPostalCodeChanged,
-                            placeholder = "e.g. 160017",
-                            leadingIcon = Icons.Outlined.PinDrop,
-                            errorMessage = uiState.postalCodeError,
-                            enabled = !uiState.isSubmitting,
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Number,
-                                imeAction = ImeAction.Next
-                            ),
-                            keyboardActions = KeyboardActions(
-                                onNext = { focusManager.moveFocus(FocusDirection.Down) }
-                            )
-                        )
-
-                        ResponsiveAddressInputField(
-                            label = "Country",
-                            required = true,
-                            value = uiState.country,
-                            onValueChange = viewModel::onCountryChanged,
-                            placeholder = "India",
-                            leadingIcon = Icons.Outlined.Public,
-                            enabled = !uiState.isSubmitting,
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Text,
-                                imeAction = ImeAction.Done
-                            ),
-                            keyboardActions = KeyboardActions(
-                                onDone = {
-                                    focusManager.clearFocus()
-                                    if (viewModel.validateAddress()) {
-                                        onContinue()
-                                    }
-                                }
-                            )
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    // Action Buttons inside the scroll view with extra clearance
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        OutlinedButton(
-                            onClick = onBack,
-                            enabled = !uiState.isSubmitting,
-                            shape = RoundedCornerShape(KarmikaDimensions.RadiusMedium),
-                            border = BorderStroke(1.dp, KarmikaColors.Border),
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = KarmikaColors.LightTextPrimary
-                            ),
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(KarmikaDimensions.ButtonHeight)
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back",
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = "Back",
-                                style = KarmikaTypography.Label.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                            )
-                        }
+                        Text(
+                            text = "Your Service Address",
+                            style = KarmikaTypography.Heading2.copy(fontSize = 20.sp),
+                            color = KarmikaColors.LightTextPrimary
+                        )
 
-                        Button(
-                            onClick = {
-                                focusManager.clearFocus()
-                                if (viewModel.validateAddress()) {
-                                    onContinue()
+                        Text(
+                            text = "Where should our verified skilled workers provide service? This ensures prompt and accurate dispatch.",
+                            style = KarmikaTypography.BodyMedium.copy(fontSize = 13.sp),
+                            color = KarmikaColors.LightTextSecondary
+                        )
+
+                        Spacer(modifier = Modifier.height(2.dp))
+
+                        ResponsiveAddressInputField(
+                                    label = "Street Address / House No.",
+                                    required = true,
+                                    value = uiState.streetAddress,
+                                    onValueChange = viewModel::onStreetAddressChanged,
+                                    placeholder = "e.g. House No. 42, Sector 17–A",
+                                    leadingIcon = Icons.Outlined.Home,
+                                    errorMessage = uiState.streetAddressError,
+                                    enabled = !uiState.isSubmitting,
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Text,
+                                        imeAction = ImeAction.Next
+                                    ),
+                                    keyboardActions = KeyboardActions(
+                                        onNext = { focusManager.moveFocus(FocusDirection.Down) }
+                                    )
+                                )
+
+                                ResponsiveAddressInputField(
+                                    label = "Apartment, Floor, Landmark (Optional)",
+                                    required = false,
+                                    value = uiState.apartment,
+                                    onValueChange = viewModel::onApartmentChanged,
+                                    placeholder = "e.g. Near City Garden, 2nd Floor",
+                                    leadingIcon = Icons.Outlined.LocationOn,
+                                    enabled = !uiState.isSubmitting,
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Text,
+                                        imeAction = ImeAction.Next
+                                    ),
+                                    keyboardActions = KeyboardActions(
+                                        onNext = { focusManager.moveFocus(FocusDirection.Down) }
+                                    )
+                                )
+
+                                if (isWideScreen) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        ResponsiveAddressInputField(
+                                            label = "City",
+                                            required = true,
+                                            value = uiState.city,
+                                            onValueChange = viewModel::onCityChanged,
+                                            placeholder = "e.g. Chandigarh",
+                                            leadingIcon = Icons.Outlined.LocationCity,
+                                            errorMessage = uiState.cityError,
+                                            enabled = !uiState.isSubmitting,
+                                            keyboardOptions = KeyboardOptions(
+                                                keyboardType = KeyboardType.Text,
+                                                imeAction = ImeAction.Next
+                                            ),
+                                            keyboardActions = KeyboardActions(
+                                                onNext = { focusManager.moveFocus(FocusDirection.Right) }
+                                            ),
+                                            modifier = Modifier.weight(1f)
+                                        )
+
+                                        ResponsiveAddressInputField(
+                                            label = "State / Region",
+                                            required = true,
+                                            value = uiState.state,
+                                            onValueChange = viewModel::onStateChanged,
+                                            placeholder = "e.g. Punjab",
+                                            leadingIcon = Icons.Outlined.Map,
+                                            errorMessage = uiState.stateError,
+                                            enabled = !uiState.isSubmitting,
+                                            keyboardOptions = KeyboardOptions(
+                                                keyboardType = KeyboardType.Text,
+                                                imeAction = ImeAction.Next
+                                            ),
+                                            keyboardActions = KeyboardActions(
+                                                onNext = { focusManager.moveFocus(FocusDirection.Down) }
+                                            ),
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+                                } else {
+                                    ResponsiveAddressInputField(
+                                        label = "City",
+                                        required = true,
+                                        value = uiState.city,
+                                        onValueChange = viewModel::onCityChanged,
+                                        placeholder = "e.g. Chandigarh",
+                                        leadingIcon = Icons.Outlined.LocationCity,
+                                        errorMessage = uiState.cityError,
+                                        enabled = !uiState.isSubmitting,
+                                        keyboardOptions = KeyboardOptions(
+                                            keyboardType = KeyboardType.Text,
+                                            imeAction = ImeAction.Next
+                                        ),
+                                        keyboardActions = KeyboardActions(
+                                            onNext = { focusManager.moveFocus(FocusDirection.Down) }
+                                        )
+                                    )
+
+                                    ResponsiveAddressInputField(
+                                        label = "State / Region",
+                                        required = true,
+                                        value = uiState.state,
+                                        onValueChange = viewModel::onStateChanged,
+                                        placeholder = "e.g. Punjab",
+                                        leadingIcon = Icons.Outlined.Map,
+                                        errorMessage = uiState.stateError,
+                                        enabled = !uiState.isSubmitting,
+                                        keyboardOptions = KeyboardOptions(
+                                            keyboardType = KeyboardType.Text,
+                                            imeAction = ImeAction.Next
+                                        ),
+                                        keyboardActions = KeyboardActions(
+                                            onNext = { focusManager.moveFocus(FocusDirection.Down) }
+                                        )
+                                    )
                                 }
-                            },
-                            enabled = !uiState.isSubmitting,
-                            shape = RoundedCornerShape(KarmikaDimensions.RadiusMedium),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = KarmikaColors.Primary,
-                                contentColor = KarmikaColors.OnPrimary,
-                                disabledContainerColor = KarmikaColors.Primary.copy(alpha = 0.6f)
-                            ),
+
+                                if (isWideScreen) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        ResponsiveAddressInputField(
+                                            label = "Postal / PIN Code",
+                                            required = true,
+                                            value = uiState.postalCode,
+                                            onValueChange = viewModel::onPostalCodeChanged,
+                                            placeholder = "e.g. 160017",
+                                            leadingIcon = Icons.Outlined.PinDrop,
+                                            errorMessage = uiState.postalCodeError,
+                                            enabled = !uiState.isSubmitting,
+                                            keyboardOptions = KeyboardOptions(
+                                                keyboardType = KeyboardType.Number,
+                                                imeAction = ImeAction.Next
+                                            ),
+                                            keyboardActions = KeyboardActions(
+                                                onNext = { focusManager.moveFocus(FocusDirection.Right) }
+                                            ),
+                                            modifier = Modifier.weight(1f)
+                                        )
+
+                                        ResponsiveAddressInputField(
+                                            label = "Country",
+                                            required = true,
+                                            value = uiState.country,
+                                            onValueChange = viewModel::onCountryChanged,
+                                            placeholder = "India",
+                                            leadingIcon = Icons.Outlined.Public,
+                                            enabled = !uiState.isSubmitting,
+                                            keyboardOptions = KeyboardOptions(
+                                                keyboardType = KeyboardType.Text,
+                                                imeAction = ImeAction.Done
+                                            ),
+                                            keyboardActions = KeyboardActions(
+                                                onDone = {
+                                                    focusManager.clearFocus()
+                                                    viewModel.validateAndSubmit {
+                                                        onContinue()
+                                                    }
+                                                }
+                                            ),
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+                                } else {
+                                    ResponsiveAddressInputField(
+                                        label = "Postal / PIN Code",
+                                        required = true,
+                                        value = uiState.postalCode,
+                                        onValueChange = viewModel::onPostalCodeChanged,
+                                        placeholder = "e.g. 160017",
+                                        leadingIcon = Icons.Outlined.PinDrop,
+                                        errorMessage = uiState.postalCodeError,
+                                        enabled = !uiState.isSubmitting,
+                                        keyboardOptions = KeyboardOptions(
+                                            keyboardType = KeyboardType.Number,
+                                            imeAction = ImeAction.Next
+                                        ),
+                                        keyboardActions = KeyboardActions(
+                                            onNext = { focusManager.moveFocus(FocusDirection.Down) }
+                                        )
+                                    )
+
+                                    ResponsiveAddressInputField(
+                                        label = "Country",
+                                        required = true,
+                                        value = uiState.country,
+                                        onValueChange = viewModel::onCountryChanged,
+                                        placeholder = "India",
+                                        leadingIcon = Icons.Outlined.Public,
+                                        enabled = !uiState.isSubmitting,
+                                        keyboardOptions = KeyboardOptions(
+                                            keyboardType = KeyboardType.Text,
+                                            imeAction = ImeAction.Done
+                                        ),
+                                        keyboardActions = KeyboardActions(
+                                            onDone = {
+                                                focusManager.clearFocus()
+                                                viewModel.validateAndSubmit {
+                                                    onContinue()
+                                                }
+                                            }
+                                        )
+                                    )
+                                }
+
+                        Spacer(modifier = Modifier.height(4.dp))
+
+                        Row(
                             modifier = Modifier
-                                .weight(1.5f)
-                                .height(KarmikaDimensions.ButtonHeight),
-                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
+                                .fillMaxWidth()
+                                .padding(top = 8.dp, bottom = 20.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            if (uiState.isSubmitting) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(20.dp),
-                                    color = Color.White,
-                                    strokeWidth = 2.dp
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = "Saving...",
-                                    style = KarmikaTypography.Label.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold),
-                                    color = Color.White
-                                )
-                            } else {
-                                Text(
-                                    text = "Complete Setup",
-                                    style = KarmikaTypography.Label.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
+                            OutlinedButton(
+                                onClick = onBack,
+                                enabled = !uiState.isSubmitting,
+                                shape = RoundedCornerShape(KarmikaDimensions.RadiusMedium),
+                                border = BorderStroke(1.dp, KarmikaColors.Border),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    contentColor = KarmikaColors.LightTextPrimary
+                                ),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(KarmikaDimensions.ButtonHeight)
+                            ) {
                                 Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                                    contentDescription = "Complete Setup",
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = "Back",
                                     modifier = Modifier.size(18.dp)
                                 )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = "Back",
+                                    style = KarmikaTypography.Label.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                )
+                            }
+
+                            Button(
+                                onClick = {
+                                    focusManager.clearFocus()
+                                    viewModel.validateAndSubmit {
+                                        onContinue()
+                                    }
+                                },
+                                enabled = !uiState.isSubmitting,
+                                shape = RoundedCornerShape(KarmikaDimensions.RadiusMedium),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = KarmikaColors.Primary,
+                                    contentColor = KarmikaColors.OnPrimary,
+                                    disabledContainerColor = KarmikaColors.Primary.copy(alpha = 0.6f)
+                                ),
+                                modifier = Modifier
+                                    .weight(1.5f)
+                                    .height(KarmikaDimensions.ButtonHeight),
+                                elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp)
+                            ) {
+                                if (uiState.isSubmitting) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(20.dp),
+                                        color = Color.White,
+                                        strokeWidth = 2.dp
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = "Saving...",
+                                        style = KarmikaTypography.Label.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold),
+                                        color = Color.White
+                                    )
+                                } else {
+                                    Text(
+                                        text = "Complete Setup",
+                                        style = KarmikaTypography.Label.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                        contentDescription = "Complete Setup",
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
                             }
                         }
-                    }
 
-                    // Bottom padding at end of scroll
-                    Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
                 }
             }
         }
     }
-}
 
-// Reusable Input Field with automatic BringIntoViewRequester on focus
 @Composable
 private fun ResponsiveAddressInputField(
     label: String,

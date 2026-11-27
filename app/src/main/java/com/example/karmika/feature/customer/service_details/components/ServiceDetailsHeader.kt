@@ -31,13 +31,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// Light Green Theme Palette
 private val WhiteBackground = Color(0xFFFFFFFF)
-private val LightGreenSurface = Color(0xFFF4FBF7)
-private val LightGreenBorder = Color(0xFFE0F2E9)
-private val PrimaryGreen = Color(0xFF2E7D32)
-private val DarkText = Color(0xFF1B251E)
-private val SubtitleText = Color(0xFF6C7A70)
+private val LightGreenSurface = Color(0xFFE8F7EE)
+private val LightGreenBorder = Color(0xFFD9EDE2)
+private val PrimaryGreen = Color(0xFF047D37)
+private val DarkText = Color(0xFF10251D)
+private val SubtitleText = Color(0xFF64748B)
 
 @Composable
 fun ServiceDetailsHeader(
@@ -49,16 +48,17 @@ fun ServiceDetailsHeader(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .border(1.dp, LightGreenBorder, RoundedCornerShape(20.dp)),
-        shape = RoundedCornerShape(20.dp),
+            .border(1.dp, LightGreenBorder, RoundedCornerShape(16.dp)),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = WhiteBackground
-        )
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(20.dp),
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             // Category Badge & Verified Company Icon
@@ -73,16 +73,16 @@ fun ServiceDetailsHeader(
                     modifier = Modifier.border(0.5.dp, LightGreenBorder, CircleShape)
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Category,
                             contentDescription = null,
                             tint = PrimaryGreen,
-                            modifier = Modifier.size(13.dp)
+                            modifier = Modifier.size(12.dp)
                         )
-                        Spacer(modifier = Modifier.width(5.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = categoryName.uppercase(),
                             style = MaterialTheme.typography.labelSmall.copy(
@@ -97,7 +97,7 @@ fun ServiceDetailsHeader(
 
                 Box(
                     modifier = Modifier
-                        .size(32.dp)
+                        .size(28.dp)
                         .clip(CircleShape)
                         .background(LightGreenSurface),
                     contentAlignment = Alignment.Center
@@ -106,7 +106,7 @@ fun ServiceDetailsHeader(
                         imageVector = Icons.Rounded.Verified,
                         contentDescription = "Verified Provider",
                         tint = PrimaryGreen,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                 }
             }
@@ -114,10 +114,10 @@ fun ServiceDetailsHeader(
             // Service Main Title
             Text(
                 text = serviceName,
-                style = MaterialTheme.typography.headlineMedium.copy(
+                style = MaterialTheme.typography.titleLarge.copy(
                     fontWeight = FontWeight.Bold,
-                    fontSize = 22.sp,
-                    lineHeight = 28.sp
+                    fontSize = 19.sp,
+                    lineHeight = 25.sp
                 ),
                 color = DarkText
             )
@@ -129,14 +129,15 @@ fun ServiceDetailsHeader(
             ) {
                 Text(
                     text = "Provided by",
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.5.sp),
                     color = SubtitleText
                 )
 
                 Text(
                     text = companyName,
                     style = MaterialTheme.typography.bodyMedium.copy(
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.5.sp
                     ),
                     color = DarkText
                 )

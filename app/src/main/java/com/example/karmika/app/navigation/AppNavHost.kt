@@ -1,16 +1,25 @@
 package com.example.karmika.app.navigation
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.compose.runtime.Composable
 
 import com.example.karmika.core.common.model.UserRole
+import com.example.karmika.core.data.session.UserSession
 import com.example.karmika.feature.splash.SplashScreen
+import com.example.karmika.feature.auth.forgot_password.ForgotPasswordScreen
 import com.example.karmika.feature.auth.login.LoginScreen
 import com.example.karmika.feature.auth.login.LoginViewModel
 import com.example.karmika.feature.auth.register.RegisterScreen
@@ -20,22 +29,76 @@ import com.example.karmika.feature.auth.onboarding.common.profile.ProfileStepScr
 import com.example.karmika.feature.auth.onboarding.common.profile.ProfileStepViewModel
 import com.example.karmika.feature.auth.onboarding.customer.CustomerOnboardingScreen
 import com.example.karmika.feature.auth.onboarding.customer.CustomerOnboardingViewModel
-import com.example.karmika.feature.customer.navigation.CustomerNavGraph
+import com.example.karmika.feature.auth.onboarding.worker.WorkerOnboardingScreen
+import com.example.karmika.feature.auth.onboarding.worker.WorkerOnboardingViewModel
+import com.example.karmika.app.navigation.CustomerNavGraph
 
 @Composable
-fun AppNavHost() {
+fun AppNavHost(
+    userSession: UserSession = hiltViewModel<AppNavViewModel>().userSession
+) {
     val navController = rememberNavController()
+    val sessionState by userSession.currentUser.collectAsState()
+    val isLoggedIn = !sessionState.token.isNullOrBlank()
 
     NavHost(
         navController = navController,
-        startDestination = KarmikaRoute.Splash.route
+        startDestination = KarmikaRoute.Splash.route,
+        enterTransition = {
+            slideInHorizontally(
+                initialOffsetX = { fullWidth -> fullWidth },
+                animationSpec = tween(300, easing = FastOutSlowInEasing)
+            ) + fadeIn(animationSpec = tween(300))
+        },
+        exitTransition = {
+            slideOutHorizontally(
+                targetOffsetX = { fullWidth -> -fullWidth },
+                animationSpec = tween(300, easing = FastOutSlowInEasing)
+            ) + fadeOut(animationSpec = tween(300))
+        },
+        popEnterTransition = {
+            slideInHorizontally(
+                initialOffsetX = { fullWidth -> -fullWidth },
+                animationSpec = tween(300, easing = FastOutSlowInEasing)
+            ) + fadeIn(animationSpec = tween(300))
+        },
+        popExitTransition = {
+            slideOutHorizontally(
+                targetOffsetX = { fullWidth -> fullWidth },
+                animationSpec = tween(300, easing = FastOutSlowInEasing)
+            ) + fadeOut(animationSpec = tween(300))
+        }
     ) {
 
         // Splash
         composable(KarmikaRoute.Splash.route) {
             SplashScreen(
-                onSplashFinished = {
-                    navController.navigateToLoginFromSplash()
+                isLoggedIn = isLoggedIn,
+                onNavigateToHome = {
+                    val role = userSession.currentUser.value.role
+                    val destination = if (userSession.currentUser.value.onboardingCompleted) {
+                        when (role?.lowercase()) {
+                            "worker" -> KarmikaRoute.WorkerHome.route
+                            "company" -> KarmikaRoute.CompanyDashboard.route
+                            else -> KarmikaRoute.CustomerApp.route
+                        }
+                    } else {
+                        when (role?.lowercase()) {
+                            "worker" -> KarmikaRoute.WorkerOnboarding.route
+                            "company" -> KarmikaRoute.CompanyOnboarding.route
+                            else -> KarmikaRoute.Onboarding.route
+                        }
+                    }
+                    navController.navigate(destination) {
+                        popUpTo(KarmikaRoute.Splash.route) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+                onNavigateToLogin = {
+                    navController.navigate(KarmikaRoute.Login.route) {
+                        popUpTo(KarmikaRoute.Splash.route) { inclusive = true }
+                        launchSingleTop = true
+                    }
                 }
             )
         }
@@ -52,10 +115,36 @@ fun AppNavHost() {
                     }
                 },
                 onForgotPasswordClick = {
-                    // Forgot password will be implemented later.
+                    navController.navigate(KarmikaRoute.ForgotPassword.route)
                 },
                 onLoginSuccess = {
-                    navController.navigateToOnboardingFromLogin()
+                    val role = sessionState.role
+                    val destination = if (sessionState.onboardingCompleted) {
+                        when (role?.lowercase()) {
+                            "worker" -> KarmikaRoute.WorkerHome.route
+                            "company" -> KarmikaRoute.CompanyDashboard.route
+                            else -> KarmikaRoute.CustomerApp.route
+                        }
+                    } else {
+                        when (role?.lowercase()) {
+                            "worker" -> KarmikaRoute.WorkerOnboarding.route
+                            "company" -> KarmikaRoute.CompanyOnboarding.route
+                            else -> KarmikaRoute.Onboarding.route
+                        }
+                    }
+                    navController.navigate(destination) {
+                        popUpTo(KarmikaRoute.Login.route) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
+
+        // Forgot Password
+        composable(KarmikaRoute.ForgotPassword.route) {
+            ForgotPasswordScreen(
+                onBackToSignInClick = {
+                    navController.popBackStack()
                 }
             )
         }
@@ -78,14 +167,31 @@ fun AppNavHost() {
         // Role selection
         composable(KarmikaRoute.Onboarding.route) {
             OnboardingRoleScreen(
+                onBack = {
+                    if (!navController.popBackStack()) {
+                        navController.navigate(KarmikaRoute.Login.route) {
+                            popUpTo(KarmikaRoute.Onboarding.route) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    }
+                },
                 onContinue = { selectedRole ->
+                    userSession.updateUser(role = selectedRole.name.lowercase())
                     when (selectedRole) {
-                        UserRole.HOUSEHOLD,
-                        UserRole.WORKER,
+                        UserRole.HOUSEHOLD -> {
+                            navController.navigate(
+                                KarmikaRoute.ProfileStep.route
+                            )
+                        }
+                        UserRole.WORKER -> {
+                            navController.navigate(
+                                KarmikaRoute.WorkerOnboarding.route
+                            )
+                        }
                         UserRole.COMPANY,
                         UserRole.ORGANIZATION -> {
                             navController.navigate(
-                                KarmikaRoute.ProfileStep.route
+                                KarmikaRoute.CompanyOnboarding.route
                             )
                         }
                     }
@@ -100,7 +206,11 @@ fun AppNavHost() {
             ProfileStepScreen(
                 viewModel = viewModel,
                 onBack = {
-                    navController.popBackStack()
+                    if (!navController.popBackStack()) {
+                        navController.navigate(KarmikaRoute.Onboarding.route) {
+                            launchSingleTop = true
+                        }
+                    }
                 },
                 onContinue = {
                     navController.navigate(
@@ -112,12 +222,16 @@ fun AppNavHost() {
 
         // Customer onboarding
         composable(KarmikaRoute.CustomerOnboarding.route) {
-            val viewModel: CustomerOnboardingViewModel = viewModel()
+            val viewModel: CustomerOnboardingViewModel = hiltViewModel()
 
             CustomerOnboardingScreen(
                 viewModel = viewModel,
                 onBack = {
-                    navController.popBackStack()
+                    if (!navController.popBackStack()) {
+                        navController.navigate(KarmikaRoute.ProfileStep.route) {
+                            launchSingleTop = true
+                        }
+                    }
                 },
                 onContinue = {
                     navController.navigate(
@@ -138,30 +252,48 @@ fun AppNavHost() {
         composable(KarmikaRoute.CustomerApp.route) {
             CustomerNavGraph(
                 onLogout = {
+                    userSession.clear()
                     navController.navigateToLoginFromCustomer()
                 }
             )
         }
 
-        // Worker routes
+        // Worker onboarding
         composable(KarmikaRoute.WorkerOnboarding.route) {
-            Text(text = "Worker Onboarding")
+            val viewModel: WorkerOnboardingViewModel = hiltViewModel()
+
+            WorkerOnboardingScreen(
+                viewModel = viewModel,
+                onBack = {
+                    if (!navController.popBackStack()) {
+                        navController.navigate(KarmikaRoute.Onboarding.route) {
+                            launchSingleTop = true
+                        }
+                    }
+                },
+                onContinue = {
+                    navController.navigate(
+                        KarmikaRoute.WorkerHome.route
+                    ) {
+                        popUpTo(
+                            KarmikaRoute.WorkerOnboarding.route
+                        ) {
+                            inclusive = true
+                        }
+                        launchSingleTop = true
+                    }
+                }
+            )
         }
 
+        // Worker application main graph
         composable(KarmikaRoute.WorkerHome.route) {
-            Text(text = "Worker Home")
-        }
-
-        composable(KarmikaRoute.WorkerJobs.route) {
-            Text(text = "Worker Jobs")
-        }
-
-        composable(KarmikaRoute.WorkerEarnings.route) {
-            Text(text = "Worker Earnings")
-        }
-
-        composable(KarmikaRoute.WorkerProfile.route) {
-            Text(text = "Worker Profile")
+            WorkerNavGraph(
+                onLogout = {
+                    userSession.clear()
+                    navController.navigateToLoginFromWorker()
+                }
+            )
         }
 
         // Company routes
@@ -200,15 +332,6 @@ fun AppNavHost() {
     }
 }
 
-private fun NavHostController.navigateToLoginFromSplash() {
-    navigate(KarmikaRoute.Login.route) {
-        popUpTo(KarmikaRoute.Splash.route) {
-            inclusive = true
-        }
-        launchSingleTop = true
-    }
-}
-
 private fun NavHostController.navigateToLoginFromRegister() {
     navigate(KarmikaRoute.Login.route) {
         popUpTo(KarmikaRoute.Register.route) {
@@ -227,18 +350,20 @@ private fun NavHostController.navigateToOnboardingFromRegister() {
     }
 }
 
-private fun NavHostController.navigateToOnboardingFromLogin() {
-    navigate(KarmikaRoute.Onboarding.route) {
-        popUpTo(KarmikaRoute.Login.route) {
+
+
+private fun NavHostController.navigateToLoginFromCustomer() {
+    navigate(KarmikaRoute.Login.route) {
+        popUpTo(KarmikaRoute.CustomerApp.route) {
             inclusive = true
         }
         launchSingleTop = true
     }
 }
 
-private fun NavHostController.navigateToLoginFromCustomer() {
+private fun NavHostController.navigateToLoginFromWorker() {
     navigate(KarmikaRoute.Login.route) {
-        popUpTo(KarmikaRoute.CustomerApp.route) {
+        popUpTo(KarmikaRoute.WorkerHome.route) {
             inclusive = true
         }
         launchSingleTop = true

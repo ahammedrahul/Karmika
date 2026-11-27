@@ -83,4 +83,16 @@ class ProfileStepViewModel @Inject constructor(
             selectedPhotoUri = uri
         )
     }
+
+    // =====================================================
+    // SAVE PROFILE DETAILS TO SESSION
+    // =====================================================
+
+    fun saveProfileDetails() {
+        val state = _uiState.value
+        val picture = state.profileImageUrl.ifBlank {
+            state.selectedPhotoUri?.toString()
+        }
+        userSession.updateUser(profilePicture = picture)
+    }
 }

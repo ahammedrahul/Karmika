@@ -12,7 +12,7 @@ object KarmikaColors {
     val PrimaryLight = Color(0xFFE8F6F1)
 
     // Light theme
-    val LightBackground = Color(0xFFF8FAF9)
+    val LightBackground = Color(0xFFFFFFFF)
     val LightSurface = Color(0xFFFFFFFF)
     val LightSurfaceVariant = Color(0xFFF2F4F7)
 

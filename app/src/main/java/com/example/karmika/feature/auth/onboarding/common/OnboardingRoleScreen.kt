@@ -58,7 +58,8 @@ import com.example.karmika.feature.auth.onboarding.common.components.OnboardingS
 @Composable
 fun OnboardingRoleScreen(
     onContinue: (UserRole) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onBack: () -> Unit = {}
 ) {
     var selectedRole by remember { mutableStateOf(UserRole.HOUSEHOLD) }
     val scrollState = rememberScrollState()
@@ -75,32 +76,46 @@ fun OnboardingRoleScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .widthIn(max = 640.dp)
-                .padding(
-                    start = KarmikaDimensions.ScreenHorizontalPadding,
-                    end = KarmikaDimensions.ScreenHorizontalPadding,
-                    top = 8.dp,
-                    bottom = 12.dp
-                )
         ) {
-            // Header (clean logo & title, no step count)
-            OnboardingHeader()
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        horizontal = KarmikaDimensions.ScreenHorizontalPadding,
+                        vertical = 4.dp
+                    )
+            ) {
+                // Header with optional back navigation
+                OnboardingHeader(onBackClick = onBack)
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                OnboardingStepper(currentStep = 1)
+            }
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            OnboardingStepper(currentStep = 1)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(KarmikaColors.Border.copy(alpha = 0.6f))
+            )
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             // Main Scrollable Area
             Column(
                 modifier = Modifier
+                    .fillMaxSize()
                     .weight(1f)
+                    .padding(horizontal = KarmikaDimensions.ScreenHorizontalPadding)
                     .verticalScroll(scrollState)
             ) {
                 // Page Title & Description
                 Text(
                     text = "How will you use Karmika?",
-                    style = KarmikaTypography.Heading2,
+                    style = KarmikaTypography.Heading2.copy(fontSize = 20.sp),
                     color = KarmikaColors.LightTextPrimary
                 )
 
@@ -108,7 +123,7 @@ fun OnboardingRoleScreen(
 
                 Text(
                     text = "Choose the option that fits your goal best. Additional role capabilities can be unlocked later.",
-                    style = KarmikaTypography.BodyMedium,
+                    style = KarmikaTypography.BodyMedium.copy(fontSize = 13.sp),
                     color = KarmikaColors.LightTextSecondary
                 )
 
@@ -165,6 +180,12 @@ fun OnboardingRoleScreen(
                 onClick = { onContinue(selectedRole) },
                 modifier = Modifier
                     .fillMaxWidth()
+                    .padding(
+                        start = KarmikaDimensions.ScreenHorizontalPadding,
+                        end = KarmikaDimensions.ScreenHorizontalPadding,
+                        top = 8.dp,
+                        bottom = 20.dp
+                    )
                     .height(KarmikaDimensions.ButtonHeight),
                 shape = RoundedCornerShape(KarmikaDimensions.RadiusMedium),
                 colors = ButtonDefaults.buttonColors(
@@ -229,7 +250,7 @@ private fun OnboardingRoleCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp)
+                .padding(10.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -239,7 +260,7 @@ private fun OnboardingRoleCard(
                 // Icon Header
                 Box(
                     modifier = Modifier
-                        .size(38.dp)
+                        .size(32.dp)
                         .clip(RoundedCornerShape(KarmikaDimensions.RadiusMedium))
                         .background(badgeBgColor),
                     contentAlignment = Alignment.Center
@@ -248,7 +269,7 @@ private fun OnboardingRoleCard(
                         imageVector = icon,
                         contentDescription = null,
                         tint = badgeTextColor,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                 }
 
@@ -257,34 +278,34 @@ private fun OnboardingRoleCard(
                     modifier = Modifier
                         .clip(CircleShape)
                         .background(badgeBgColor)
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                        .padding(horizontal = 8.dp, vertical = 2.dp)
                 ) {
                     Text(
                         text = badge,
-                        fontSize = 11.sp,
+                        fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         color = badgeTextColor
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
             Text(
                 text = title,
-                style = KarmikaTypography.Heading3.copy(fontSize = 17.sp),
+                style = KarmikaTypography.Heading3.copy(fontSize = 14.sp),
                 color = KarmikaColors.LightTextPrimary
             )
 
-            Spacer(modifier = Modifier.height(3.dp))
+            Spacer(modifier = Modifier.height(2.dp))
 
             Text(
                 text = description,
-                style = KarmikaTypography.BodyMedium.copy(fontSize = 13.sp),
+                style = KarmikaTypography.BodyMedium.copy(fontSize = 11.sp),
                 color = KarmikaColors.LightTextSecondary
             )
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
             // Selection Radio Row
             Row(
@@ -298,15 +319,15 @@ private fun OnboardingRoleCard(
                         selectedColor = KarmikaColors.Primary,
                         unselectedColor = KarmikaColors.LightTextSecondary
                     ),
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(18.dp)
                 )
 
-                Spacer(modifier = Modifier.width(KarmikaDimensions.SpaceSmall))
+                Spacer(modifier = Modifier.width(4.dp))
 
                 Text(
                     text = if (selected) "Selected" else "Select Option",
                     style = KarmikaTypography.Label.copy(
-                        fontSize = 13.sp,
+                        fontSize = 12.sp,
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                     ),
                     color = if (selected) KarmikaColors.Primary else KarmikaColors.LightTextSecondary

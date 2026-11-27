@@ -17,21 +17,29 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.karmika.R
 
 data class RecommendedCompanyUiModel(
     val id: String,
     val name: String,
-    val description: String,
-    val location: String,
-    val rating: Double,
-    val reviewCount: Int,
-    val isFavorite: Boolean = false
+    val description: String = "Cooperative service provider",
+    val location: String = "Sector 17, Chandigarh",
+    val rating: Double = 4.9,
+    val reviewCount: Int = 184,
+    val isFavorite: Boolean = false,
+    val experience: String = "6+ years experience",
+    val startingPrice: Int = 299,
+    val imageResId: Int = R.drawable.img_company_tools,
+    val isVerified: Boolean = true,
+    val serviceId: String = "service_1",
+    val serviceName: String = "Residential Cleaning Service"
 )
 
 @Composable
 fun RecommendedCompanySection(
     companies: List<RecommendedCompanyUiModel>,
     onCompanyClick: (RecommendedCompanyUiModel) -> Unit,
+    onBookNowClick: (RecommendedCompanyUiModel) -> Unit = onCompanyClick,
     onFavoriteClick: (RecommendedCompanyUiModel) -> Unit,
     onSeeAllClick: () -> Unit
 ) {
@@ -53,7 +61,7 @@ fun RecommendedCompanySection(
                     text = "Recommended",
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp,
+                        fontSize = 16.sp,
                         color = Color(0xFF0F172A)
                     )
                 )
@@ -93,7 +101,13 @@ fun RecommendedCompanySection(
                     location = company.location,
                     rating = company.rating,
                     reviewCount = company.reviewCount,
+                    experience = company.experience,
+                    startingPrice = company.startingPrice,
+                    imageResId = company.imageResId,
+                    isVerified = company.isVerified,
+                    isFavoriteInitial = company.isFavorite,
                     onClick = { onCompanyClick(company) },
+                    onBookNowClick = { onBookNowClick(company) },
                     onFavoriteClick = { onFavoriteClick(company) }
                 )
             }

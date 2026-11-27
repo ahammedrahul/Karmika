@@ -20,13 +20,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import java.util.Locale
 
 private val WhiteBackground = Color(0xFFFFFFFF)
-private val LightGreenBorder = Color(0xFFE0F2E9)
+private val LightGreenBorder = Color(0xFFD9EDE2)
 private val AmberGold = Color(0xFFFFB300)
-private val DarkText = Color(0xFF1B251E)
-private val SubtitleText = Color(0xFF6C7A70)
+private val DarkText = Color(0xFF10251D)
+private val SubtitleText = Color(0xFF64748B)
 
 @Composable
 fun ServiceRatingSection(
@@ -37,34 +38,36 @@ fun ServiceRatingSection(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .border(1.dp, LightGreenBorder, RoundedCornerShape(12.dp)),
-        shape = RoundedCornerShape(12.dp),
+            .border(1.dp, LightGreenBorder, RoundedCornerShape(14.dp)),
+        shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
             containerColor = WhiteBackground
-        )
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Icon(
                     imageVector = Icons.Default.Star,
                     contentDescription = "Rating",
                     tint = AmberGold,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(20.dp)
                 )
 
                 Text(
                     text = String.format(Locale.getDefault(), "%.1f", rating),
                     style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp
                     ),
                     color = DarkText
                 )
@@ -72,7 +75,7 @@ fun ServiceRatingSection(
 
             Text(
                 text = "$reviewCount reviews",
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.5.sp),
                 color = SubtitleText
             )
         }
