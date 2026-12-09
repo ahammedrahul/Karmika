@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.karmika.feature.company.dashboard.components.CompanyDashboardMetricCard
+import com.example.karmika.feature.company.dashboard.components.NewServiceRequestsCard
 import com.example.karmika.feature.company.dashboard.components.companyDashboardMetrics
 
 @Composable
@@ -41,6 +42,9 @@ fun CompanyDashboardScreen(
             span = { index -> GridItemSpan(if (index == metrics.lastIndex) maxLineSpan else 1) },
         ) { index ->
             CompanyDashboardMetricCard(metrics[index])
+        }
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            NewServiceRequestsCard(requestCount = newRequests)
         }
     }
 }
