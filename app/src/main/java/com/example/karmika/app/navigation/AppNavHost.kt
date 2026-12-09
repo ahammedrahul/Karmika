@@ -31,13 +31,16 @@ import com.example.karmika.feature.auth.onboarding.customer.CustomerOnboardingSc
 import com.example.karmika.feature.auth.onboarding.customer.CustomerOnboardingViewModel
 import com.example.karmika.feature.auth.onboarding.worker.WorkerOnboardingScreen
 import com.example.karmika.feature.auth.onboarding.worker.WorkerOnboardingViewModel
+import com.example.karmika.feature.auth.onboarding.company.CompanyOnboardingScreen
 import com.example.karmika.app.navigation.CustomerNavGraph
+import com.example.karmika.app.navigation.CompanyNavGraph
 
 @Composable
 fun AppNavHost(
     userSession: UserSession = hiltViewModel<AppNavViewModel>().userSession
 ) {
     val navController = rememberNavController()
+    val appNavViewModel: AppNavViewModel = hiltViewModel()
     val sessionState by userSession.currentUser.collectAsState()
     val isLoggedIn = !sessionState.token.isNullOrBlank()
 
@@ -75,23 +78,25 @@ fun AppNavHost(
             SplashScreen(
                 isLoggedIn = isLoggedIn,
                 onNavigateToHome = {
-                    val role = userSession.currentUser.value.role
-                    val destination = if (userSession.currentUser.value.onboardingCompleted) {
-                        when (role?.lowercase()) {
-                            "worker" -> KarmikaRoute.WorkerHome.route
-                            "company" -> KarmikaRoute.CompanyDashboard.route
-                            else -> KarmikaRoute.CustomerApp.route
+                    appNavViewModel.refreshOnboardingStatus {
+                        val latestUser = userSession.currentUser.value
+                        val destination = if (latestUser.onboardingCompleted) {
+                            when (latestUser.role?.lowercase()) {
+                                "worker" -> KarmikaRoute.WorkerHome.route
+                                "company" -> KarmikaRoute.CompanyDashboard.route
+                                else -> KarmikaRoute.CustomerApp.route
+                            }
+                        } else {
+                            when (latestUser.role?.lowercase()) {
+                                "worker" -> KarmikaRoute.WorkerOnboarding.route
+                                "company" -> KarmikaRoute.CompanyOnboarding.route
+                                else -> KarmikaRoute.Onboarding.route
+                            }
                         }
-                    } else {
-                        when (role?.lowercase()) {
-                            "worker" -> KarmikaRoute.WorkerOnboarding.route
-                            "company" -> KarmikaRoute.CompanyOnboarding.route
-                            else -> KarmikaRoute.Onboarding.route
+                        navController.navigate(destination) {
+                            popUpTo(KarmikaRoute.Splash.route) { inclusive = true }
+                            launchSingleTop = true
                         }
-                    }
-                    navController.navigate(destination) {
-                        popUpTo(KarmikaRoute.Splash.route) { inclusive = true }
-                        launchSingleTop = true
                     }
                 },
                 onNavigateToLogin = {
@@ -118,8 +123,9 @@ fun AppNavHost(
                     navController.navigate(KarmikaRoute.ForgotPassword.route)
                 },
                 onLoginSuccess = {
-                    val role = sessionState.role
-                    val destination = if (sessionState.onboardingCompleted) {
+                    val latestUser = userSession.currentUser.value
+                    val role = latestUser.role
+                    val destination = if (latestUser.onboardingCompleted) {
                         when (role?.lowercase()) {
                             "worker" -> KarmikaRoute.WorkerHome.route
                             "company" -> KarmikaRoute.CompanyDashboard.route
@@ -298,23 +304,28 @@ fun AppNavHost(
 
         // Company routes
         composable(KarmikaRoute.CompanyOnboarding.route) {
-            Text(text = "Company Onboarding")
+            CompanyOnboardingScreen(
+                onBack = {
+                    if (!navController.popBackStack()) {
+                        navController.navigate(KarmikaRoute.Onboarding.route) {
+                            popUpTo(KarmikaRoute.Onboarding.route) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    }
+                },
+                onComplete = {
+                    navController.navigate(KarmikaRoute.CompanyDashboard.route) {
+                        popUpTo(KarmikaRoute.Onboarding.route) { inclusive = true }
+                    }
+                }
+            )
         }
 
         composable(KarmikaRoute.CompanyDashboard.route) {
-            Text(text = "Company Dashboard")
-        }
-
-        composable(KarmikaRoute.CompanyWorkers.route) {
-            Text(text = "Company Workers")
-        }
-
-        composable(KarmikaRoute.CompanyJobs.route) {
-            Text(text = "Company Jobs")
-        }
-
-        composable(KarmikaRoute.CompanyProfile.route) {
-            Text(text = "Company Profile")
+            CompanyNavGraph(onLogout = {
+                userSession.clear()
+                navController.navigateToLoginFromCompany()
+            })
         }
 
         // Other routes
@@ -357,6 +368,13 @@ private fun NavHostController.navigateToLoginFromCustomer() {
         popUpTo(KarmikaRoute.CustomerApp.route) {
             inclusive = true
         }
+        launchSingleTop = true
+    }
+}
+
+private fun NavHostController.navigateToLoginFromCompany() {
+    navigate(KarmikaRoute.Login.route) {
+        popUpTo(KarmikaRoute.CompanyDashboard.route) { inclusive = true }
         launchSingleTop = true
     }
 }

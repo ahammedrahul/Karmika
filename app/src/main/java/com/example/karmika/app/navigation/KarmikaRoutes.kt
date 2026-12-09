@@ -153,6 +153,15 @@ sealed class KarmikaRoute(
     data object WorkerNotifications :
         KarmikaRoute("worker/notifications")
 
+    data object WorkerDocuments :
+        KarmikaRoute("worker/documents")
+
+    data object WorkerVerification :
+        KarmikaRoute("worker/verification")
+
+    data object WorkerHelpSupport :
+        KarmikaRoute("worker/help-support")
+
 
     // =====================================================
     // COMPANY

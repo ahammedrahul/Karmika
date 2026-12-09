@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -31,21 +32,40 @@ import androidx.compose.ui.unit.sp
 fun WorkerProfileCompletionCard(
     completionPercentage: Int,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
+    val progressColor = when {
+        completionPercentage < 40 -> Color(0xFFEF4444) // Red
+        completionPercentage < 70 -> Color(0xFFF97316) // Orange
+        else -> Color(0xFF10B981)                      // Green
+    }
+
+    val trackColor = if (completionPercentage >= 100) {
+        Color(0xFFD1FAE5) // Light Green
+    } else {
+        Color(0xFFFFEDD5) // Soft Orange for empty track
+    }
+
+    val statusColor = when {
+        completionPercentage < 40 -> Color(0xFFEF4444)
+        completionPercentage < 70 -> Color(0xFFF97316)
+        else -> Color(0xFF059669)
+    }
+
     Surface(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
-        color = Color(0xFFE8FDF5),
-        border = BorderStroke(1.dp, Color(0xFFB5EAD7))
+        color = Color.White,
+        border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
+        shadowElevation = 1.dp,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -54,25 +74,25 @@ fun WorkerProfileCompletionCard(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.VerifiedUser,
                         contentDescription = null,
-                        tint = Color(0xFF059669),
-                        modifier = Modifier.size(24.dp)
+                        tint = statusColor,
+                        modifier = Modifier.size(20.dp)
                     )
                     Column {
                         Text(
                             text = "Profile Completion",
-                            fontSize = 15.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF0F172A)
                         )
                         Text(
-                            text = "Complete your profile to get more job offers.",
-                            fontSize = 12.sp,
-                            color = Color(0xFF475569)
+                            text = "Complete profile to unlock more job requests",
+                            fontSize = 11.sp,
+                            color = Color(0xFF64748B)
                         )
                     }
                 }
@@ -80,35 +100,49 @@ fun WorkerProfileCompletionCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = "$completionPercentage%",
-                        fontSize = 16.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF059669)
+                        color = statusColor
                     )
                     Icon(
                         imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
                         contentDescription = null,
                         tint = Color(0xFF64748B),
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(18.dp)
                     )
                 }
             }
 
-            // Progress bar
+            // Dynamic progress bar
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(Color(0xFFD1FAE5))
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(trackColor)
             ) {
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth(completionPercentage / 100f)
-                        .height(8.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(Color(0xFF059669))
+                        .fillMaxWidth((completionPercentage / 100f).coerceIn(0f, 1f))
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(progressColor)
                 )
             }
         }
+    }
+}
+
+@Preview
+@Composable
+private fun WorkerProfileCompletionCardPreview() {
+    Column(
+        modifier = Modifier.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        WorkerProfileCompletionCard(completionPercentage = 30, onClick = {})
+        WorkerProfileCompletionCard(completionPercentage = 65, onClick = {})
+        WorkerProfileCompletionCard(completionPercentage = 85, onClick = {})
+        WorkerProfileCompletionCard(completionPercentage = 100, onClick = {})
     }
 }

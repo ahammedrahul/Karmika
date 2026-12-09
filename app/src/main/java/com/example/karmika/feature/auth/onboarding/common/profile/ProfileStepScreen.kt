@@ -81,7 +81,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.karmika.core.ui.designsystem.KarmikaColors
 import com.example.karmika.core.ui.designsystem.KarmikaDimensions
 import com.example.karmika.core.ui.designsystem.KarmikaTypography
@@ -125,7 +125,7 @@ private val ColorThemeOptions = listOf(
 
 @Composable
 fun ProfileStepScreen(
-    viewModel: ProfileStepViewModel = viewModel(),
+    viewModel: ProfileStepViewModel = hiltViewModel(),
     onBack: () -> Unit,
     onContinue: () -> Unit,
     modifier: Modifier = Modifier

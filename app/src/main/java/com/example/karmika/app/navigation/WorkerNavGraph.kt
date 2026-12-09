@@ -26,6 +26,9 @@ import com.example.karmika.feature.worker.navigation.WorkerBottomBar
 import com.example.karmika.feature.worker.navigation.WorkerTopBar
 import com.example.karmika.feature.worker.notification.WorkerNotificationScreen
 import com.example.karmika.feature.worker.profile.WorkerProfileScreen
+import com.example.karmika.feature.worker.profile.account.WorkerDocumentsScreen
+import com.example.karmika.feature.worker.profile.account.WorkerHelpSupportScreen
+import com.example.karmika.feature.worker.profile.account.WorkerVerificationScreen
 import kotlinx.coroutines.launch
 
 @Composable
@@ -36,7 +39,12 @@ fun WorkerNavGraph(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route ?: KarmikaRoute.WorkerHome.route
 
-    val isFullScreenRoute = currentRoute == KarmikaRoute.WorkerNotifications.route
+    val isFullScreenRoute = currentRoute in setOf(
+        KarmikaRoute.WorkerNotifications.route,
+        KarmikaRoute.WorkerDocuments.route,
+        KarmikaRoute.WorkerVerification.route,
+        KarmikaRoute.WorkerHelpSupport.route,
+    )
 
     val pagerState = rememberPagerState(initialPage = 0) { 4 }
     val coroutineScope = rememberCoroutineScope()
@@ -123,13 +131,42 @@ fun WorkerNavGraph(
                         )
                         1 -> WorkerJobsScreen()
                         2 -> WorkerEarningsScreen()
-                        3 -> WorkerProfileScreen(onLogout = onLogout)
+                        3 -> WorkerProfileScreen(
+                            onVerificationClick = {
+                                navController.navigate(KarmikaRoute.WorkerVerification.route)
+                            },
+                            onDocumentsClick = {
+                                navController.navigate(KarmikaRoute.WorkerDocuments.route)
+                            },
+                            onHelpSupportClick = {
+                                navController.navigate(KarmikaRoute.WorkerHelpSupport.route)
+                            },
+                            onLogout = onLogout,
+                        )
                     }
                 }
             }
 
             composable(KarmikaRoute.WorkerNotifications.route) {
                 WorkerNotificationScreen(
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(KarmikaRoute.WorkerDocuments.route) {
+                WorkerDocumentsScreen(
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(KarmikaRoute.WorkerVerification.route) {
+                WorkerVerificationScreen(
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(KarmikaRoute.WorkerHelpSupport.route) {
+                WorkerHelpSupportScreen(
                     onBack = { navController.popBackStack() }
                 )
             }

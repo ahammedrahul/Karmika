@@ -2,7 +2,6 @@ package com.example.karmika.feature.auth.register
 
 import android.util.Patterns
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.karmika.core.common.model.UserRole
 import com.example.karmika.core.data.session.UserSession
@@ -210,24 +209,4 @@ class RegisterViewModel @Inject constructor(
         }
     }
 
-    // FACTORY
-    class Factory(
-        private val signupUseCase: SignupUseCase,
-        private val userSession: UserSession
-    ) : ViewModelProvider.Factory {
-
-        @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(
-            modelClass: Class<T>
-        ): T {
-            if (modelClass.isAssignableFrom(RegisterViewModel::class.java)) {
-                return RegisterViewModel(
-                    signupUseCase,
-                    userSession
-                ) as T
-            }
-
-            throw IllegalArgumentException("Unknown ViewModel class")
-        }
-    }
 }

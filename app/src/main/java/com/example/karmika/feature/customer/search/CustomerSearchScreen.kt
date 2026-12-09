@@ -29,16 +29,19 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.TrendingUp
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +50,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 // Color Palette
 private val PrimaryGreen = Color(0xFF00966D)
@@ -56,32 +61,34 @@ private val SecondaryText = Color(0xFF64748B)
 private val CardBorderColor = Color(0xFFD3ECE1)
 private val BackgroundColor = Color(0xFFF8FAFC)
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CustomerSearchScreen(
-    onBack: () -> Unit
+    onBack: () -> Unit,
 ) {
     var searchQuery by remember { mutableStateOf("") }
+    var isRefreshing by remember { mutableStateOf(false) }
+    val coroutineScope = rememberCoroutineScope()
 
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = BackgroundColor
+        color = BackgroundColor,
     ) {
         Column(
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
         ) {
-
             // Header with Back Action
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = onBack) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Back",
-                        tint = DarkText
+                        tint = DarkText,
                     )
                 }
 
@@ -89,7 +96,7 @@ fun CustomerSearchScreen(
                     text = "Search Services",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
-                    color = DarkText
+                    color = DarkText,
                 )
             }
 
@@ -108,12 +115,12 @@ fun CustomerSearchScreen(
                     focusedBorderColor = PrimaryGreen,
                     unfocusedBorderColor = Color(0xFFE2E8F0),
                     focusedLeadingIconColor = PrimaryGreen,
-                    unfocusedLeadingIconColor = SecondaryText
+                    unfocusedLeadingIconColor = SecondaryText,
                 ),
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Outlined.Search,
-                        contentDescription = "Search"
+                        contentDescription = "Search",
                     )
                 },
                 trailingIcon = {
@@ -122,7 +129,7 @@ fun CustomerSearchScreen(
                             Icon(
                                 imageVector = Icons.Outlined.Clear,
                                 contentDescription = "Clear",
-                                tint = SecondaryText
+                                tint = SecondaryText,
                             )
                         }
                     }
@@ -130,18 +137,30 @@ fun CustomerSearchScreen(
                 placeholder = {
                     Text(
                         text = "Search services, workers...",
-                        color = SecondaryText
+                        color = SecondaryText,
                     )
-                }
+                },
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Dynamic Content Section
-            if (searchQuery.isBlank()) {
-                PopularAndRecentSearches(onQuerySelect = { searchQuery = it })
-            } else {
-                SearchResults(query = searchQuery)
+            PullToRefreshBox(
+                isRefreshing = isRefreshing,
+                onRefresh = {
+                    coroutineScope.launch {
+                        isRefreshing = true
+                        delay(1200)
+                        isRefreshing = false
+                    }
+                },
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                // Dynamic Content Section
+                if (searchQuery.isBlank()) {
+                    PopularAndRecentSearches(onQuerySelect = { searchQuery = it })
+                } else {
+                    SearchResults(query = searchQuery)
+                }
             }
         }
     }
@@ -150,7 +169,7 @@ fun CustomerSearchScreen(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PopularAndRecentSearches(
-    onQuerySelect: (String) -> Unit
+    onQuerySelect: (String) -> Unit,
 ) {
     val popularTags = listOf("Plumbing", "Electrical", "Cleaning", "AC Repair", "Carpentry", "Painting")
     val recentSearches = listOf("Tap leakage fix", "Sofa deep cleaning", "Ceiling fan installation")
@@ -158,27 +177,26 @@ private fun PopularAndRecentSearches(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
+        verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-
         // Recent Searches Section
         item {
             Column {
                 Row(
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.History,
                         contentDescription = null,
                         tint = PrimaryGreen,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(18.dp),
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "Recent Searches",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        color = DarkText
+                        color = DarkText,
                     )
                 }
 
@@ -191,18 +209,18 @@ private fun PopularAndRecentSearches(
                             .clickable { onQuerySelect(search) }
                             .padding(vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Text(
                             text = search,
                             fontSize = 14.sp,
-                            color = SecondaryText
+                            color = SecondaryText,
                         )
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                             contentDescription = null,
                             tint = SecondaryText,
-                            modifier = Modifier.size(14.dp)
+                            modifier = Modifier.size(14.dp),
                         )
                     }
                 }
@@ -213,20 +231,20 @@ private fun PopularAndRecentSearches(
         item {
             Column {
                 Row(
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.TrendingUp,
                         contentDescription = null,
                         tint = PrimaryGreen,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(18.dp),
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "Popular Categories",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        color = DarkText
+                        color = DarkText,
                     )
                 }
 
@@ -235,7 +253,7 @@ private fun PopularAndRecentSearches(
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     popularTags.forEach { tag ->
                         Box(
@@ -243,13 +261,13 @@ private fun PopularAndRecentSearches(
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(LightGreenCard)
                                 .clickable { onQuerySelect(tag) }
-                                .padding(horizontal = 14.dp, vertical = 8.dp)
+                                .padding(horizontal = 14.dp, vertical = 8.dp),
                         ) {
                             Text(
                                 text = tag,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = PrimaryGreen
+                                color = PrimaryGreen,
                             )
                         }
                     }
@@ -261,27 +279,26 @@ private fun PopularAndRecentSearches(
 
 @Composable
 private fun SearchResults(
-    query: String
+    query: String,
 ) {
     // Sample mock search output
     val mockResults = listOf(
         "$query Professional Service",
         "Top Rated $query Specialist",
-        "Express $query Solution"
+        "Express $query Solution",
     )
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-
         item {
             Text(
                 text = "Results for \"$query\"",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
-                color = DarkText
+                color = DarkText,
             )
         }
 
@@ -292,42 +309,42 @@ private fun SearchResults(
                     .clickable { },
                 shape = RoundedCornerShape(14.dp),
                 colors = CardDefaults.cardColors(containerColor = LightGreenCard),
-                border = androidx.compose.foundation.BorderStroke(1.dp, CardBorderColor)
+                border = androidx.compose.foundation.BorderStroke(1.dp, CardBorderColor),
             ) {
                 Row(
                     modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
                         modifier = Modifier
                             .size(36.dp)
                             .clip(CircleShape)
                             .background(Color.White),
-                        contentAlignment = Alignment.Center
+                        contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Search,
                             contentDescription = null,
                             tint = PrimaryGreen,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(18.dp),
                         )
                     }
 
                     Spacer(modifier = Modifier.width(12.dp))
 
                     Column(
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
                     ) {
                         Text(
                             text = result,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            color = DarkText
+                            color = DarkText,
                         )
                         Text(
                             text = "Instant booking available",
                             fontSize = 12.sp,
-                            color = SecondaryText
+                            color = SecondaryText,
                         )
                     }
 
@@ -335,7 +352,7 @@ private fun SearchResults(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                         contentDescription = null,
                         tint = PrimaryGreen,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(16.dp),
                     )
                 }
             }
